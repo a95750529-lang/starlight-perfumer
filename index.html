@@ -1,0 +1,2615 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#140f24" />
+  <title>별빛 화원의 조향사 — GitHub Pages Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ivory: #fdf8f2;
+      --rose-gold: #e5ada5;
+      --rose-deep: #b86b77;
+      --gold: #d8b268;
+      --gold-light: #f6e4bc;
+      --plum-dark: #140f24;
+      --plum-glass: rgba(24, 16, 40, 0.88);
+      --border-gold: rgba(226, 188, 122, 0.48);
+      --text-main: #fdf8f2;
+      --text-soft: #dcd0e6;
+      --irion: #f3c669;
+      --cassian: #91bbf7;
+      --lucas: #6ee0b0;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--plum-dark);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .serif { font-family: 'Gowun Batang', serif; }
+    .hidden { display: none !important; }
+
+    /* ================= LAYERED VISUAL STAGE ================= */
+    #bgCanvas, #petalCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: block;
+    }
+    #bgCanvas { z-index: 0; }
+
+    #cgLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .cg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      opacity: 0;
+      transition: opacity 0.75s ease;
+      animation: kenBurns 28s ease-in-out infinite alternate;
+    }
+    .cg-img.visible { opacity: 1; }
+    .cg-img.pulse { animation: heartPulse 0.7s ease, kenBurns 28s ease-in-out infinite alternate; }
+
+    @keyframes kenBurns {
+      0% { transform: scale(1.0) translate(0, 0); }
+      100% { transform: scale(1.06) translate(-0.8%, -0.5%); }
+    }
+    @keyframes heartPulse {
+      0% { transform: scale(1.0); }
+      40% { transform: scale(1.045); }
+      100% { transform: scale(1.02); }
+    }
+
+    #cgVignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, rgba(18, 12, 30, 0) 44%, rgba(12, 8, 22, 0.56) 100%),
+        linear-gradient(180deg, rgba(16, 11, 28, 0.54) 0%, rgba(16, 11, 28, 0) 18%, rgba(16, 11, 28, 0) 58%, rgba(16, 11, 28, 0.84) 100%);
+    }
+
+    #petalCanvas { z-index: 3; }
+
+    #screenFlash {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(255, 246, 232, 0.78);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    /* ================= APP SHELL ================= */
+    #app {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .glass-card {
+      background: var(--plum-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.48), inset 0 0 0 1px rgba(255, 242, 224, 0.08);
+    }
+
+    .btn {
+      font-family: 'Noto Sans KR', sans-serif;
+      border: 1px solid var(--border-gold);
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      color: var(--ivory);
+      background: linear-gradient(135deg, rgba(54, 38, 84, 0.92), rgba(28, 19, 48, 0.96));
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+    }
+    .btn:hover:not(:disabled) { border-color: var(--gold-light); transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold {
+      background: linear-gradient(135deg, #e5bf74, #b88442);
+      color: #1e1307;
+      font-weight: 700;
+      border-color: #faecc8;
+    }
+    .btn-rose {
+      background: linear-gradient(135deg, #df969f, #ab5c6d);
+      color: #fff;
+      border-color: #f6ced3;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 0.74rem; border-radius: 9px; }
+
+    /* ================= STRICT 1-ROW MOBILE-FIRST TOP HUD ================= */
+    #topHud {
+      flex-shrink: 0;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 6px;
+      background: linear-gradient(180deg, rgba(16, 11, 28, 0.94), rgba(16, 11, 28, 0.65));
+      border-bottom: 1px solid rgba(216, 178, 104, 0.26);
+      z-index: 20;
+    }
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(216, 178, 104, 0.18);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-weight: 600;
+      font-size: 0.74rem;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: calc(100% - 126px);
+    }
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-gold);
+      background: rgba(34, 24, 56, 0.92);
+      color: var(--gold-light);
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .icon-btn:hover { border-color: var(--gold-light); background: rgba(56, 40, 88, 0.96); }
+
+    /* ================= ART-NOUVEAU EMBLEM MEDALLION ================= */
+    #stageArea {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+    #emblemStage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 175px;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.6s ease;
+    }
+    #emblemStage.cg-active { opacity: 0; }
+
+    .medallion-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 26px;
+      border-radius: 24px;
+      background: radial-gradient(circle at center, rgba(36, 24, 62, 0.74), rgba(18, 12, 34, 0.44));
+      border: 1px solid rgba(226, 188, 122, 0.55);
+      box-shadow: 0 0 40px rgba(216, 178, 104, 0.22);
+      backdrop-filter: blur(6px);
+      animation: floatGentle 4.5s ease-in-out infinite;
+    }
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .medallion-ring {
+      width: 102px;
+      height: 102px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-light);
+      box-shadow: 0 0 24px rgba(246, 228, 188, 0.3), inset 0 0 18px rgba(246, 228, 188, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(246, 228, 188, 0.14), rgba(20, 14, 36, 0.78));
+    }
+    .medallion-name { font-size: 1.08rem; font-weight: 700; letter-spacing: 0.08em; color: var(--gold-light); }
+    .medallion-sub { font-size: 0.74rem; color: var(--text-soft); letter-spacing: 0.05em; }
+
+    /* ================= VN DIALOGUE BOX & CHOICES ================= */
+    #vnContainer {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 840px;
+      margin: 0 auto 10px;
+      padding: 0 10px;
+    }
+    #choiceOverlay {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+      max-height: 44dvh;
+      overflow-y: auto;
+      animation: fadeUp 0.22s ease;
+    }
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 13px;
+      background: rgba(26, 18, 44, 0.94);
+      border: 1px solid var(--border-gold);
+      color: var(--ivory);
+      font-size: 0.87rem;
+      line-height: 1.45;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.18s ease;
+    }
+    .choice-btn:hover { background: rgba(58, 40, 92, 0.96); border-color: var(--gold-light); }
+    .choice-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(216, 178, 104, 0.24);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-size: 0.73rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dialogue-box {
+      position: relative;
+      padding: 20px 16px 12px;
+      min-height: 140px;
+      cursor: pointer;
+    }
+    .speaker-badge {
+      position: absolute;
+      top: -14px;
+      left: 16px;
+      padding: 3px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      border: 1px solid var(--gold-light);
+      background: #23183c;
+      color: var(--gold-light);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    #dialogueText {
+      font-size: clamp(0.91rem, 2.5vw, 1.02rem);
+      line-height: 1.72;
+      color: var(--ivory);
+      min-height: 68px;
+      white-space: pre-wrap;
+    }
+    .vn-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(216, 178, 104, 0.2);
+      gap: 6px;
+    }
+    .vn-mini-bar { display: flex; gap: 5px; }
+    .next-indicator { font-size: 0.71rem; color: var(--gold-light); animation: pulse 1.3s infinite; white-space: nowrap; }
+    @keyframes pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ================= INTERACTIVE PHASE OVERLAY ================= */
+    #phaseOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      background: rgba(12, 8, 22, 0.48);
+      overflow-y: auto;
+    }
+    .phase-card {
+      width: 100%;
+      max-width: 820px;
+      max-height: 100%;
+      overflow-y: auto;
+      padding: 16px;
+      animation: fadeUp 0.24s ease;
+    }
+    .phase-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 11px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(216, 178, 104, 0.25);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .phase-title { font-size: 1.08rem; color: var(--gold-light); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+
+    .action-tile {
+      padding: 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border-gold);
+      background: rgba(30, 21, 52, 0.9);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+    .action-tile:hover { border-color: var(--gold-light); background: rgba(48, 35, 80, 0.96); }
+    .action-tile h4 { color: var(--gold-light); margin-bottom: 4px; font-size: 0.89rem; }
+    .action-tile p { color: var(--text-soft); font-size: 0.76rem; line-height: 1.42; }
+
+    .badge-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      background: rgba(216, 178, 104, 0.2);
+      border: 1px solid rgba(216, 178, 104, 0.45);
+      color: var(--gold-light);
+    }
+
+    /* Perfume Minigame */
+    .recipe-card {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(216, 178, 104, 0.32);
+      background: rgba(22, 16, 38, 0.88);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+    }
+    .recipe-card.selected { border-color: var(--gold-light); background: rgba(68, 48, 104, 0.94); }
+    .recipe-card.locked { opacity: 0.5; }
+    .resonance-bar {
+      position: relative;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(10, 8, 20, 0.92);
+      border: 1px solid var(--border-gold);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .resonance-sweet {
+      position: absolute; top: 0; bottom: 0; left: 41%; width: 18%;
+      background: linear-gradient(90deg, rgba(216, 178, 104, 0.25), rgba(246, 228, 188, 0.85), rgba(216, 178, 104, 0.25));
+    }
+    .resonance-cursor {
+      position: absolute; top: 2px; bottom: 2px; width: 8px; border-radius: 4px;
+      background: #fff; box-shadow: 0 0 10px #fff; left: 0%;
+    }
+
+    /* ================= TITLE SCREEN ================= */
+    #titleScreen {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .title-box {
+      width: 100%;
+      max-width: 500px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+    .title-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-gold);
+      background: rgba(216, 178, 104, 0.16);
+      color: var(--gold-light);
+      font-size: 0.69rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 9px;
+    }
+    .title-main {
+      font-size: clamp(1.68rem, 5.6vw, 2.35rem);
+      color: var(--ivory);
+      text-shadow: 0 2px 16px rgba(246, 228, 188, 0.42);
+      margin-bottom: 6px;
+    }
+    .title-sub { color: var(--rose-gold); font-size: 0.83rem; margin-bottom: 16px; line-height: 1.45; }
+    .name-input-wrap { margin: 0 auto 14px; max-width: 280px; text-align: left; }
+    .name-input-wrap label { display: block; font-size: 0.74rem; color: var(--gold-light); margin-bottom: 4px; }
+    .name-input-wrap input {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--border-gold); background: rgba(15, 11, 28, 0.88);
+      color: var(--ivory); font-size: 0.9rem; outline: none;
+    }
+    .title-actions { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .title-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .bar-track { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--rose-gold), var(--gold-light)); transition: width 0.3s ease; }
+    .title-meta {
+      display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-soft);
+      border-top: 1px solid rgba(216, 178, 104, 0.22); padding-top: 10px; flex-wrap: wrap; gap: 6px;
+    }
+
+    /* ================= DRAWER & MODALS ================= */
+    #drawerBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(8, 5, 18, 0.65);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .drawer-panel {
+      width: min(310px, 86vw);
+      height: 100dvh;
+      background: rgba(22, 15, 38, 0.97);
+      border-left: 1px solid var(--border-gold);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      animation: slideLeft 0.22s ease;
+    }
+    @keyframes slideLeft { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    .drawer-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(216, 178, 104, 0.3);
+      background: rgba(38, 26, 64, 0.78);
+      color: var(--ivory);
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .drawer-btn:hover { border-color: var(--gold-light); background: rgba(56, 40, 90, 0.92); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(8, 6, 18, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 840px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .aff-row {
+      margin-bottom: 9px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(216, 178, 104, 0.22);
+    }
+    .cg-card {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(216, 178, 104, 0.32);
+      background: rgba(20, 15, 36, 0.92);
+      display: flex;
+      flex-direction: column;
+    }
+    .cg-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #251a40, #140f26);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-soft);
+      font-size: 0.72rem;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+    .cg-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+    .cg-card-body { padding: 8px; font-size: 0.72rem; display: flex; flex-direction: column; gap: 4px; }
+    .code-box {
+      font-family: monospace;
+      font-size: 0.74rem;
+      background: rgba(10, 8, 20, 0.88);
+      border: 1px solid rgba(216, 178, 104, 0.28);
+      border-radius: 10px;
+      padding: 10px;
+      color: #f6e4bc;
+      white-space: pre;
+      overflow-x: auto;
+      line-height: 1.48;
+      margin: 8px 0;
+    }
+
+    #cgFullscreenViewer {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      background: rgba(6, 4, 14, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      cursor: pointer;
+    }
+    #cgFullscreenViewer img {
+      max-width: 100%;
+      max-height: 82dvh;
+      border-radius: 14px;
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    #uiHideBanner {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 55;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(20, 14, 34, 0.88);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 0.79rem;
+      cursor: pointer;
+    }
+
+    #toastContainer {
+      position: fixed;
+      bottom: 162px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 58;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      width: 92%;
+      max-width: 400px;
+    }
+    .toast {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(30, 21, 54, 0.95);
+      border: 1px solid var(--gold-light);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      animation: fadeUp 0.22s ease;
+    }
+  </style>
+</head>
+<body>
+  <!-- Layered Visual Stage -->
+  <canvas id="bgCanvas"></canvas>
+  <div id="cgLayer">
+    <img id="cgImgA" class="cg-img" alt="장면 일러스트 A" />
+    <img id="cgImgB" class="cg-img" alt="장면 일러스트 B" />
+  </div>
+  <div id="cgVignette"></div>
+  <canvas id="petalCanvas"></canvas>
+  <div id="screenFlash"></div>
+
+  <div id="toastContainer"></div>
+  <button id="uiHideBanner" class="hidden">🖼️ CG 감상 중 — 탭하면 UI가 돌아옵니다</button>
+
+  <!-- Fullscreen Gallery Viewer -->
+  <div id="cgFullscreenViewer" class="hidden" onclick="this.classList.add('hidden')">
+    <img id="cgViewerImg" alt="확대 CG" />
+    <div id="cgViewerCaption" style="margin-top:10px; color:var(--gold-light); font-size:0.86rem;"></div>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input id="cgSingleFileInput" type="file" accept="image/*" class="hidden" />
+  <input id="cgBatchFileInput" type="file" accept="image/*" multiple class="hidden" />
+  <input id="cgPackImportInput" type="file" accept=".json,application/json" class="hidden" />
+
+  <div id="app">
+    <!-- ================= TITLE SCREEN ================= -->
+    <section id="titleScreen">
+      <div class="glass-card title-box">
+        <div class="title-badge">GITHUB PAGES EDITION · 28 DAYS · 4 ACTS · 14 ENDINGS</div>
+        <h1 class="title-main serif">별빛 화원의 조향사</h1>
+        <p class="title-sub">./images/ 정적 일러스트 즉시 로딩 · 30개 로맨스 에피소드 · 20종 향수 · 밤의 손편지</p>
+
+        <div class="name-input-wrap">
+          <label for="playerNameInput">주인공 이름 (왕립 유리 화원 신입 조향사)</label>
+          <input id="playerNameInput" type="text" maxlength="10" value="아리아" placeholder="이름을 입력하세요" />
+        </div>
+
+        <div class="title-actions">
+          <button class="btn btn-gold" id="btnNewGame">✨ 새 게임 시작</button>
+          <button class="btn btn-rose" id="btnTitleAssets">📂 이미지 상태 / GitHub 연결</button>
+          <div class="title-row">
+            <button class="btn" id="btnTitleLoad">💾 이어하기</button>
+            <button class="btn" id="btnTitleGallery">🖼️ CG 갤러리</button>
+          </div>
+          <button class="btn" id="btnTitleArchive">🏆 엔딩 · 도감 · 업적</button>
+        </div>
+
+        <div class="title-meta">
+          <span id="metaAssets">이미지: 확인 중...</span>
+          <span id="metaEndings">엔딩: 0/14</span>
+          <span id="metaRecipes">향수: 0/20</span>
+          <span id="metaPlaytime">플레이: 00:00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STRICT 1-ROW TOP HUD ================= -->
+    <header id="topHud" class="hidden">
+      <div class="hud-pill" id="hudPill">Day 1 · 오후 · 유리 화원</div>
+      <div class="hud-right">
+        <button class="icon-btn" id="btnHudHide" title="UI 숨기고 CG 감상">👁️</button>
+        <button class="icon-btn" id="btnHudAudio" title="BGM 켜기/끄기">🔊</button>
+        <button class="icon-btn" id="btnHudMenu" title="통합 메뉴">☰</button>
+      </div>
+    </header>
+
+    <!-- ================= MAIN STAGE ================= -->
+    <main id="stageArea" class="hidden">
+      <div id="emblemStage"></div>
+      <div id="phaseOverlay" class="hidden"></div>
+
+      <div id="vnContainer">
+        <div id="choiceOverlay" class="hidden"></div>
+        <div class="glass-card dialogue-box" id="dialogueBox">
+          <div class="speaker-badge" id="speakerBadge">내레이션</div>
+          <div id="dialogueText" class="serif"></div>
+          <div class="vn-footer">
+            <div class="vn-mini-bar">
+              <button class="btn btn-sm" id="btnBacklog">기록</button>
+              <button class="btn btn-sm" id="btnAuto">자동</button>
+              <button class="btn btn-sm" id="btnSkip">스킵</button>
+              <button class="btn btn-sm" id="btnQSave">저장</button>
+            </div>
+            <span class="next-indicator" id="nextIndicator">터치하여 계속 ▼</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= SLIDE-OUT MENU DRAWER ================= -->
+  <div id="drawerBackdrop" class="hidden">
+    <div class="drawer-panel">
+      <div class="phase-header" style="margin-bottom:4px;">
+        <strong class="serif" style="color:var(--gold-light); font-size:1.05rem;">통합 메뉴</strong>
+        <button class="btn btn-sm" id="btnCloseDrawer">닫기</button>
+      </div>
+      <div style="font-size:0.75rem; color:var(--text-soft); padding:2px 2px 6px; line-height:1.5;" id="drawerStats">
+        수습 조향사 · 체력 100 · 골드 100G
+      </div>
+      <button class="drawer-btn" id="mStatus">♥ 호감도 · 조향 가방 · 랭크</button>
+      <button class="drawer-btn" id="mAssets">📂 이미지 상태 / GitHub 연결 (18종)</button>
+      <button class="drawer-btn" id="mGallery">🖼️ CG 갤러리 (18종)</button>
+      <button class="drawer-btn" id="mArchive">🏆 엔딩 · 향수 도감 · 편지함 · 업적</button>
+      <button class="drawer-btn" id="mSaveLoad">💾 저장 / 불러오기 (8슬롯 + 자동)</button>
+      <button class="drawer-btn" id="mAudio">🔊 BGM 켜짐 (오르골)</button>
+      <button class="drawer-btn" id="mTitle" style="margin-top:auto; border-color:var(--rose-gold);">🏠 타이틀 화면으로</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL CONTAINER ================= -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="glass-card modal-box" id="modalContent"></div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 18 CG SLOTS DEFINITION (CORE 7 + EXPANSION 11 WITH SMART FALLBACKS)
+       ========================================================================= */
+    const CG_SLOTS = {
+      // Core 7
+      opening:      { key: 'opening',      title: '오프닝 · 유리 화원 첫 만남',  group: '핵심 7종', fallback: null },
+      irion:        { key: 'irion',        title: '이리온 · 햇살 장미 정원',     group: '핵심 7종', fallback: null },
+      cassian:      { key: 'cassian',      title: '카시안 · 별빛 마법탑 서고',    group: '핵심 7종', fallback: null },
+      lucas:        { key: 'lucas',        title: '루카스 · 달빛 궁정 테라스',    group: '핵심 7종', fallback: null },
+      atelier:      { key: 'atelier',      title: '오전 조향 아틀리에',         group: '핵심 7종', fallback: null },
+      ballroom:     { key: 'ballroom',     title: '대연회장 · 가면 무도회',      group: '핵심 7종', fallback: null },
+      eclipse:      { key: 'eclipse',      title: '월식의 밤 · 별빛 분수',       group: '핵심 7종', fallback: null },
+      // Expansion 11
+      irion_date:   { key: 'irion_date',   title: '이리온 · 빗속의 데이트',      group: '확장 11종', fallback: 'irion' },
+      irion_end:    { key: 'irion_end',    title: '이리온 · 영원한 서약 엔딩',   group: '확장 11종', fallback: 'irion' },
+      cassian_date: { key: 'cassian_date', title: '카시안 · 별빛 손끝의 진심',   group: '확장 11종', fallback: 'cassian' },
+      cassian_end:  { key: 'cassian_end',  title: '카시안 · 영원의 마법 엔딩',   group: '확장 11종', fallback: 'cassian' },
+      lucas_date:   { key: 'lucas_date',   title: '루카스 · 달빛 아래 왈츠',     group: '확장 11종', fallback: 'lucas' },
+      lucas_end:    { key: 'lucas_end',    title: '루카스 · 황태자의 고백 엔딩', group: '확장 11종', fallback: 'lucas' },
+      garden_night: { key: 'garden_night', title: '밤의 별빛 정원',            group: '확장 11종', fallback: 'eclipse' },
+      library:      { key: 'library',      title: '마법탑 고서 서고',           group: '확장 11종', fallback: 'cassian' },
+      balcony:      { key: 'balcony',      title: '궁정 달빛 발코니',           group: '확장 11종', fallback: 'lucas' },
+      coronation:   { key: 'coronation',   title: '대관식 피날레 연회장',       group: '확장 11종', fallback: 'ballroom' },
+      secret_end:   { key: 'secret_end',   title: '히든 엔딩 · 영원한 별빛 화원', group: '확장 11종', fallback: 'opening' }
+    };
+    const ALL_CG_KEYS = Object.keys(CG_SLOTS);
+    const IMG_EXTS = ['.png', '.jpg', '.jpeg', '.webp'];
+
+    /* =========================================================================
+       2. INDEXEDDB LOCAL OVERRIDE STORAGE
+       ========================================================================= */
+    const LocalCGDB = (() => {
+      const DB_NAME = 'StarlightPerfumerGitHubDB';
+      const STORE = 'overrides';
+      let dbPromise = null;
+
+      function open() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        return dbPromise;
+      }
+
+      async function get(key) {
+        try {
+          const db = await open();
+          return await new Promise((res, rej) => {
+            const req = db.transaction(STORE, 'readonly').objectStore(STORE).get(key);
+            req.onsuccess = () => res(req.result || null);
+            req.onerror = () => rej(req.error);
+          });
+        } catch { return null; }
+      }
+
+      async function set(key, dataUrl) {
+        try {
+          const db = await open();
+          await new Promise((res, rej) => {
+            const tx = db.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).put(dataUrl, key);
+            tx.oncomplete = () => res();
+            tx.onerror = () => rej(tx.error);
+          });
+        } catch { /* ignore */ }
+      }
+
+      async function clearAll() {
+        try {
+          const db = await open();
+          await new Promise((res, rej) => {
+            const tx = db.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).clear();
+            tx.oncomplete = () => res();
+            tx.onerror = () => rej(tx.error);
+          });
+        } catch { /* ignore */ }
+      }
+
+      async function getAll() {
+        const out = {};
+        for (const k of ALL_CG_KEYS) {
+          const v = await get(k);
+          if (v) out[k] = v;
+        }
+        return out;
+      }
+
+      return { get, set, clearAll, getAll };
+    })();
+
+    /* =========================================================================
+       3. STATIC GITHUB PAGES ASSET ENGINE (ZERO AI API CALLS)
+       ========================================================================= */
+    const AssetEngine = (() => {
+      const resolvedMap = new Map(); // key -> { url, source: 'github'|'local'|'fallback'|'none', fallbackKey? }
+      let activeSlot = 'A';
+      let currentKey = null;
+
+      const imgA = document.getElementById('cgImgA');
+      const imgB = document.getElementById('cgImgB');
+      const emblemStage = document.getElementById('emblemStage');
+
+      function probeImage(url) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(url);
+          img.onerror = () => resolve(null);
+          img.src = url;
+        });
+      }
+
+      async function findGithubFile(key) {
+        for (const ext of IMG_EXTS) {
+          const found = await probeImage(`./images/${key}${ext}`);
+          if (found) return found;
+        }
+        return null;
+      }
+
+      async function scanAllAssets() {
+        // 1st pass: check local IndexedDB override or direct ./images/<key>.<ext>
+        const directResults = new Map();
+        await Promise.all(ALL_CG_KEYS.map(async (key) => {
+          const localUrl = await LocalCGDB.get(key);
+          if (localUrl) {
+            directResults.set(key, { url: localUrl, source: 'local' });
+            return;
+          }
+          const ghUrl = await findGithubFile(key);
+          if (ghUrl) {
+            directResults.set(key, { url: ghUrl, source: 'github' });
+          } else {
+            directResults.set(key, { url: null, source: 'none' });
+          }
+        }));
+
+        // 2nd pass: apply smart fallbacks for expansion slots
+        resolvedMap.clear();
+        for (const key of ALL_CG_KEYS) {
+          const direct = directResults.get(key);
+          if (direct && direct.url) {
+            resolvedMap.set(key, direct);
+          } else {
+            const fbKey = CG_SLOTS[key].fallback;
+            const fbDirect = fbKey ? directResults.get(fbKey) : null;
+            if (fbDirect && fbDirect.url) {
+              resolvedMap.set(key, { url: fbDirect.url, source: 'fallback', fallbackKey: fbKey });
+            } else {
+              resolvedMap.set(key, { url: null, source: 'none' });
+            }
+          }
+        }
+        refreshTitleMeta();
+      }
+
+      function displayImage(url, pulse = false) {
+        const nextImg = activeSlot === 'A' ? imgB : imgA;
+        const prevImg = activeSlot === 'A' ? imgA : imgB;
+        activeSlot = activeSlot === 'A' ? 'B' : 'A';
+        nextImg.classList.remove('pulse');
+        nextImg.src = url;
+        nextImg.onload = () => {
+          nextImg.classList.add('visible');
+          if (pulse) nextImg.classList.add('pulse');
+          prevImg.classList.remove('visible');
+          emblemStage.classList.add('cg-active');
+        };
+      }
+
+      function clearDisplay() {
+        imgA.classList.remove('visible');
+        imgB.classList.remove('visible');
+        emblemStage.classList.remove('cg-active');
+      }
+
+      function showCG(key, { pulse = false } = {}) {
+        currentKey = key;
+        const info = resolvedMap.get(key);
+        if (info && info.url) {
+          displayImage(info.url, pulse);
+        } else {
+          clearDisplay();
+        }
+      }
+
+      async function setLocalOverride(key, dataUrl) {
+        await LocalCGDB.set(key, dataUrl);
+        await scanAllAssets();
+        if (currentKey) showCG(currentKey, { pulse: true });
+      }
+
+      async function resetToGithub() {
+        await LocalCGDB.clearAll();
+        await scanAllAssets();
+        if (currentKey) showCG(currentKey);
+      }
+
+      function getStatus(key) {
+        return resolvedMap.get(key) || { url: null, source: 'none' };
+      }
+
+      function getCounts() {
+        let ready = 0, direct = 0;
+        for (const k of ALL_CG_KEYS) {
+          const st = resolvedMap.get(k);
+          if (st && st.url) ready++;
+          if (st && (st.source === 'github' || st.source === 'local')) direct++;
+        }
+        return { ready, direct, total: ALL_CG_KEYS.length };
+      }
+
+      return { scanAllAssets, showCG, setLocalOverride, resetToGithub, getStatus, getCounts };
+    })();
+
+    /* =========================================================================
+       4. ART-NOUVEAU EMBLEM MEDALLIONS (NEVER DRAW HUMAN CARTOON FACES)
+       ========================================================================= */
+    function renderEmblemMedallion(charId) {
+      const stage = document.getElementById('emblemStage');
+      if (!charId || !CHARACTERS[charId]) { stage.innerHTML = ''; return; }
+      const c = CHARACTERS[charId];
+      const icons = {
+        irion: `<svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="${c.color}" stroke-width="2.2" stroke-linecap="round">
+          <path d="M32 8 L32 52 M22 20 L42 20 M26 52 L38 52" />
+          <circle cx="32" cy="30" r="10" stroke-dasharray="3 2" opacity="0.8"/>
+          <path d="M25 36 C25 28 39 28 39 36 C39 42 32 46 32 46 C32 46 25 42 25 36 Z" fill="${c.color}" fill-opacity="0.22"/>
+        </svg>`,
+        cassian: `<svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="${c.color}" stroke-width="2.2">
+          <circle cx="32" cy="32" r="20" opacity="0.65"/>
+          <ellipse cx="32" cy="32" rx="20" ry="8" transform="rotate(-30 32 32)" opacity="0.8"/>
+          <path d="M32 10 L35 28 L52 32 L35 36 L32 54 L29 36 L12 32 L29 28 Z" fill="${c.color}" fill-opacity="0.28"/>
+        </svg>`,
+        lucas: `<svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="${c.color}" stroke-width="2.2" stroke-linejoin="round">
+          <path d="M14 42 L18 22 L28 32 L32 16 L36 32 L46 22 L50 42 Z" fill="${c.color}" fill-opacity="0.25"/>
+          <line x1="14" y1="47" x2="50" y2="47" stroke-linecap="round"/>
+          <circle cx="32" cy="12" r="2.5" fill="${c.color}"/>
+        </svg>`
+      };
+      stage.innerHTML = `
+        <div class="medallion-card">
+          <div class="medallion-ring" style="border-color:${c.color};">${icons[charId]}</div>
+          <div class="medallion-name serif" style="color:${c.color};">${c.name}</div>
+          <div class="medallion-sub">${c.title}</div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       5. WEB AUDIO MUSIC BOX BGM & ANIMATED CANVAS BACKGROUND
+       ========================================================================= */
+    const AudioEngine = (() => {
+      let ctx = null, muted = false, timer = null, step = 0, mood = 'morning';
+      const SCALES = {
+        morning: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46],
+        afternoon: [587.33, 739.99, 880.0, 739.99, 659.25, 783.99, 987.77, 783.99],
+        night: [440.0, 523.25, 659.25, 783.99, 659.25, 523.25, 392.0, 493.88],
+        crisis: [329.63, 392.0, 493.88, 466.16, 392.0, 349.23]
+      };
+      function playTone(freq, dur = 0.7, vol = 0.028, type = 'sine') {
+        if (muted) return;
+        if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+        if (!ctx) return;
+        if (ctx.state === 'suspended') ctx.resume();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(vol, now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + dur + 0.02);
+      }
+      function startBGM() {
+        if (timer) return;
+        timer = setInterval(() => {
+          if (muted) return;
+          const seq = SCALES[mood] || SCALES.morning;
+          const f = seq[step % seq.length];
+          playTone(f, 1.3, 0.02, 'sine');
+          if (step % 2 === 0) playTone(f / 2, 1.7, 0.013, 'triangle');
+          step++;
+        }, 780);
+      }
+      return {
+        startBGM,
+        setMood: (m) => { mood = m || 'morning'; },
+        toggleMute: () => { muted = !muted; return muted; },
+        isMuted: () => muted,
+        sfxClick: () => playTone(760, 0.09, 0.022, 'triangle'),
+        sfxHeart: () => {
+          playTone(659.25, 0.18, 0.03, 'sine');
+          setTimeout(() => playTone(880, 0.22, 0.032, 'sine'), 85);
+          setTimeout(() => playTone(1046.5, 0.35, 0.032, 'sine'), 170);
+        },
+        sfxBrew: () => [523, 659, 784, 1046].forEach((n, i) => setTimeout(() => playTone(n, 0.28, 0.028, 'triangle'), i * 80))
+      };
+    })();
+
+    const BgEngine = (() => {
+      const bg = document.getElementById('bgCanvas'), bgCtx = bg.getContext('2d');
+      const pt = document.getElementById('petalCanvas'), ptCtx = pt.getContext('2d');
+      let w = 0, h = 0, timeId = 'sunset';
+      const particles = [];
+      const PALETTES = {
+        morning: ['#ffdab0', '#f4c0c2', '#524472'],
+        sunset: ['#fba970', '#d07592', '#281b44'],
+        night: ['#1a1638', '#2a2052', '#0b0818'],
+        rain: ['#2e3854', '#222842', '#111524'],
+        eclipse: ['#3a1848', '#231036', '#0a0514']
+      };
+      function resize() {
+        w = bg.width = pt.width = window.innerWidth;
+        h = bg.height = pt.height = window.innerHeight;
+      }
+      for (let i = 0; i < 38; i++) {
+        particles.push({
+          x: Math.random() * 1000, y: Math.random() * 900,
+          r: 2 + Math.random() * 3.5, vx: -0.25 + Math.random() * 0.5,
+          vy: 0.32 + Math.random() * 0.7, a: 0.24 + Math.random() * 0.5, rot: Math.random() * 6
+        });
+      }
+      function loop() {
+        const pal = PALETTES[timeId] || PALETTES.sunset;
+        const g = bgCtx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, pal[0]); g.addColorStop(0.55, pal[1]); g.addColorStop(1, pal[2]);
+        bgCtx.fillStyle = g; bgCtx.fillRect(0, 0, w, h);
+
+        ptCtx.clearRect(0, 0, w, h);
+        particles.forEach(p => {
+          p.x += timeId === 'rain' ? -1.3 : p.vx;
+          p.y += timeId === 'rain' ? 6.8 : ((timeId === 'night' || timeId === 'eclipse') ? -0.26 : p.vy);
+          p.rot += 0.018;
+          if (p.y > h + 12) { p.y = -10; p.x = Math.random() * w; }
+          if (p.y < -12) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.x < -12) p.x = w + 10;
+          if (p.x > w + 12) p.x = -10;
+
+          ptCtx.save(); ptCtx.translate(p.x, p.y);
+          if (timeId === 'rain') {
+            ptCtx.strokeStyle = 'rgba(215, 232, 255, 0.34)';
+            ptCtx.beginPath(); ptCtx.moveTo(0, 0); ptCtx.lineTo(-3, 13); ptCtx.stroke();
+          } else if (timeId === 'night' || timeId === 'eclipse') {
+            ptCtx.fillStyle = timeId === 'eclipse' ? `rgba(212, 148, 255, ${p.a * 0.85})` : `rgba(255, 242, 198, ${p.a * 0.85})`;
+            ptCtx.beginPath(); ptCtx.arc(0, 0, p.r * 0.55, 0, Math.PI * 2); ptCtx.fill();
+          } else {
+            ptCtx.rotate(p.rot);
+            ptCtx.fillStyle = `rgba(255, 222, 232, ${p.a * 0.78})`;
+            ptCtx.beginPath(); ptCtx.ellipse(0, 0, p.r * 1.3, p.r * 0.65, 0, 0, Math.PI * 2); ptCtx.fill();
+          }
+          ptCtx.restore();
+        });
+        requestAnimationFrame(loop);
+      }
+      window.addEventListener('resize', resize);
+      resize(); loop();
+      return { setTime: (t) => { timeId = t || 'sunset'; } };
+    })();
+
+    /* =========================================================================
+       6. WORLD DATA: 3 LEADS, 4 WEATHERS, 5 RANKS, 12 INGREDIENTS, 20 RECIPES, 14 ENDINGS, 12 ACHIEVEMENTS
+       ========================================================================= */
+    const CHARACTERS = {
+      irion:   { id: 'irion',   name: '이리온', title: '근위 기사단장', color: '#f3c669', cg: 'irion',   dateCG: 'irion_date',   endCG: 'irion_end' },
+      cassian: { id: 'cassian', name: '카시안', title: '수석 마법사',   color: '#91bbf7', cg: 'cassian', dateCG: 'cassian_date', endCG: 'cassian_end' },
+      lucas:   { id: 'lucas',   name: '루카스', title: '제1황태자',     color: '#6ee0b0', cg: 'lucas',   dateCG: 'lucas_date',   endCG: 'lucas_end' }
+    };
+
+    const WEATHERS = [
+      { id: 'sun',   name: '햇살 ☀️',   bg: 'morning', bonus: '아침 장미 · 햇살 시트러스 채집 보너스' },
+      { id: 'wind',  name: '꽃바람 🌸', bg: 'sunset',  bonus: '백합 꿀 · 황금 바닐라 채집 보너스' },
+      { id: 'rain',  name: '이슬비 🌧️', bg: 'rain',    bonus: '달빛 라벤더 · 안개꽃 진액 채집 보너스' },
+      { id: 'mist',  name: '별안개 ✨', bg: 'eclipse', bonus: '별꽃 이슬 · 은하수 머스크 · 월식의 눈물 희귀 드롭!' }
+    ];
+
+    const RANKS = [
+      { name: '수습 조향사', minExp: 0,   maxStamina: 100, craftBonus: 0 },
+      { name: '견습 조향사', minExp: 50,  maxStamina: 115, craftBonus: 3 },
+      { name: '정식 조향사', minExp: 120, maxStamina: 130, craftBonus: 6 },
+      { name: '수석 조향사', minExp: 210, maxStamina: 145, craftBonus: 9 },
+      { name: '왕실 마스터 조향사', minExp: 320, maxStamina: 160, craftBonus: 12 }
+    ];
+
+    const INGREDIENTS = [
+      '별꽃 이슬', '아침 장미', '달빛 라벤더', '백합 꿀',
+      '은빛 민트', '햇살 시트러스', '앰버 우드', '밤안개 자스민',
+      '황금 바닐라', '안개꽃 진액', '은하수 머스크', '월식의 눈물'
+    ];
+
+    const RECIPES = [
+      { id: 'r1',  tier: '일반', name: '햇살의 서약',        fav: 'irion',   req: ['햇살 시트러스', '아침 장미'], desc: '이리온의 미소처럼 포근하고 눈부신 아침의 향.' },
+      { id: 'r2',  tier: '일반', name: '은빛 밤의 속삭임',    fav: 'cassian', req: ['달빛 라벤더', '은빛 민트'], desc: '카시안의 서고에 스며드는 맑은 달빛의 향.' },
+      { id: 'r3',  tier: '일반', name: '장미빛 장난',        fav: 'lucas',   req: ['아침 장미', '밤안개 자스민'], desc: '루카스의 웃음처럼 매혹적이고 달콤한 향.' },
+      { id: 'r4',  tier: '일반', name: '황금빛 오후',        fav: 'irion',   req: ['햇살 시트러스', '백합 꿀'], desc: '노을빛 정원에서 마시는 따뜻한 홍차의 향.' },
+      { id: 'r5',  tier: '일반', name: '여명의 숨결',        fav: 'cassian', req: ['은빛 민트', '별꽃 이슬'], desc: '새벽 공기를 머금은 듯 청아하고 상쾌한 향.' },
+      { id: 'r6',  tier: '일반', name: '달콤한 바닐라 왈츠',  fav: 'lucas',   req: ['황금 바닐라', '백합 꿀'], desc: '무도회장 디저트처럼 사랑스러운 향기.' },
+      { id: 'r7',  tier: '고급', name: '기사단의 하얀 맹세',  fav: 'irion',   req: ['아침 장미', '백합 꿀', '은빛 민트'], desc: '순백의 망토에서 은은하게 감도는 청량한 향.' },
+      { id: 'r8',  tier: '고급', name: '서고의 별빛 잉크',    fav: 'cassian', req: ['달빛 라벤더', '별꽃 이슬', '앰버 우드'], desc: '오래된 마법서와 별빛이 어우러진 지적인 향.' },
+      { id: 'r9',  tier: '고급', name: '가면 아래의 비밀',    fav: 'lucas',   req: ['밤안개 자스민', '앰버 우드', '황금 바닐라'], desc: '화려한 가면 뒤에 감춘 진심처럼 깊은 향.' },
+      { id: 'r10', tier: '고급', name: '안개 온실의 빗소리',  fav: 'irion',   req: ['안개꽃 진액', '아침 장미', '은빛 민트'], desc: '유리 천장에 빗방울이 맺힐 때 피어나는 향.' },
+      { id: 'r11', tier: '고급', name: '테라스의 황금 등불',  fav: 'lucas',   req: ['햇살 시트러스', '황금 바닐라', '밤안개 자스민'], desc: '달빛 테라스의 설렘을 담은 따뜻한 향.' },
+      { id: 'r12', tier: '고급', name: '천문대의 별자리',    fav: 'cassian', req: ['별꽃 이슬', '안개꽃 진액', '달빛 라벤더'], desc: '천문대 유리 돔을 채우는 신비로운 밤의 향.' },
+      { id: 'r13', tier: '전설', name: '태양 기사의 영광',    fav: 'irion',   req: ['햇살 시트러스', '황금 바닐라', '은하수 머스크'], desc: '어둠을 가르는 태양처럼 찬란한 수호의 향.' },
+      { id: 'r14', tier: '전설', name: '오로라의 마법진',    fav: 'cassian', req: ['별꽃 이슬', '은하수 머스크', '월식의 눈물'], desc: '폭주하는 마력마저 잠재우는 순수한 별빛의 향.' },
+      { id: 'r15', tier: '전설', name: '황실의 영원한 장미',  fav: 'lucas',   req: ['아침 장미', '밤안개 자스민', '은하수 머스크'], desc: '왕관보다 눈부신 단 한 사람을 위한 황실 비향.' },
+      { id: 'r16', tier: '전설', name: '월식을 잠재우는 기도', fav: 'all',    req: ['별꽃 이슬', '안개꽃 진액', '월식의 눈물'], desc: '시든 화원에 생명을 불어넣는 기적의 치유 향.' },
+      { id: 'r17', tier: '전설', name: '별비 내리는 정원',    fav: 'all',    req: ['달빛 라벤더', '백합 꿀', '은하수 머스크'], desc: '유성이 떨어지는 밤에 피어나는 환상의 향.' },
+      { id: 'r18', tier: '마스터', name: '영원의 별빛 아리아', fav: 'all',    req: ['별꽃 이슬', '은하수 머스크', '월식의 눈물'], desc: '세 남자의 마음과 화원의 기적을 하나로 잇는 궁극의 마스터 향수.' },
+      { id: 'r19', tier: '마스터', name: '루미나의 첫 새벽',   fav: 'irion',  req: ['햇살 시트러스', '별꽃 이슬', '은하수 머스크'], desc: '왕국 전역에 영원한 봄을 부르는 마스터 향수.' },
+      { id: 'r20', tier: '마스터', name: '시들지 않는 왕관의 꽃', fav: 'lucas', req: ['아침 장미', '황금 바닐라', '월식의 눈물'], desc: '시간이 흘러도 바래지 않는 사랑의 마스터 향수.' }
+    ];
+
+    const ENDINGS_META = [
+      { id: 'irion_true',    title: '영원한 수호의 서약',           sub: '이리온 진엔딩 (True)',      char: 'irion',   cg: 'irion_end' },
+      { id: 'irion_happy',   title: '햇살 가득한 장미 정원',        sub: '이리온 해피엔딩',          char: 'irion',   cg: 'irion_date' },
+      { id: 'irion_normal',  title: '함께 걷는 오후의 산책',        sub: '이리온 노멀엔딩',          char: 'irion',   cg: 'irion' },
+      { id: 'irion_bitter',  title: '닿지 못한 하얀 망토',          sub: '이리온 애틋한 엔딩',       char: 'irion',   cg: 'irion_date' },
+      { id: 'cassian_true',  title: '너만을 위한 영원의 마법',      sub: '카시안 진엔딩 (True)',      char: 'cassian', cg: 'cassian_end' },
+      { id: 'cassian_happy', title: '별빛 서고의 둘만의 연구',      sub: '카시안 해피엔딩',          char: 'cassian', cg: 'cassian_date' },
+      { id: 'cassian_normal',title: '서툰 고백의 온도',             sub: '카시안 노멀엔딩',          char: 'cassian', cg: 'cassian' },
+      { id: 'cassian_bitter',title: '닫혀버린 은빛 마법진',         sub: '카시안 애틋한 엔딩',       char: 'cassian', cg: 'cassian_date' },
+      { id: 'lucas_true',    title: '황태자의 영원한 주인님',       sub: '루카스 진엔딩 (True)',      char: 'lucas',   cg: 'lucas_end' },
+      { id: 'lucas_happy',   title: '달빛 테라스의 비밀 약속',      sub: '루카스 해피엔딩',          char: 'lucas',   cg: 'lucas_date' },
+      { id: 'lucas_normal',  title: '장미 정원의 티타임',           sub: '루카스 노멀엔딩',          char: 'lucas',   cg: 'lucas' },
+      { id: 'lucas_bitter',  title: '가면 뒤에 남은 미소',          sub: '루카스 애틋한 엔딩',       char: 'lucas',   cg: 'lucas_date' },
+      { id: 'solo_master',   title: '전설의 왕실 마스터 조향사',    sub: '마스터 조향사 엔딩',       char: 'all',     cg: 'atelier' },
+      { id: 'hidden_true',   title: '영원히 시들지 않는 별빛 화원', sub: '히든 시크릿 엔딩',         char: 'all',     cg: 'secret_end' }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'a1',  title: '첫 향기의 탄생',      desc: '첫 번째 마법 향수를 조향했다.' },
+      { id: 'a2',  title: '완벽한 공명',        desc: '걸작(Masterpiece) 등급 향수를 완성했다.' },
+      { id: 'a3',  title: '왕실 의뢰 달성',     desc: '왕실 의뢰를 3회 이상 완료했다.' },
+      { id: 'a4',  title: '마스터 조향사',      desc: '왕실 마스터 조향사 랭크에 도달했다.' },
+      { id: 'a5',  title: '시향회의 주인공',    desc: '1막 Day 7 왕실 시향회를 성공적으로 마쳤다.' },
+      { id: 'a6',  title: '가면 무도회의 왈츠', desc: '2막 Day 14 별빛 가면 무도회에서 파트너와 춤췄다.' },
+      { id: 'a7',  title: '월식을 이겨낸 빛',   desc: '3막 Day 21 월식의 밤 위기를 극복했다.' },
+      { id: 'a8',  title: '밤의 편지 수집가',   desc: '밤의 손편지를 5통 이상 주고받았다.' },
+      { id: 'a9',  title: '이리온의 맹세',      desc: '이리온의 에피소드 10화를 모두 감상했다.' },
+      { id: 'a10', title: '카시안의 진심',      desc: '카시안의 에피소드 10화를 모두 감상했다.' },
+      { id: 'a11', title: '루카스의 왕관',      desc: '루카스의 에피소드 10화를 모두 감상했다.' },
+      { id: 'a12', title: '별빛의 전설',        desc: '마스터 등급 향수를 완성했다.' }
+    ];
+
+    const COMMISSIONS = [
+      { id: 'c1', client: '황실 시종장',   reqTier: '일반', rewardGold: 80,  rewardExp: 25, rewardIng: '은하수 머스크', desc: '왕실 응접실에 어울리는 일반 이상 향수 납품' },
+      { id: 'c2', client: '근위 기사단',   reqTier: '고급', rewardGold: 140, rewardExp: 40, rewardIng: '황금 바닐라',   desc: '기사단 연회를 밝힐 고급 이상 향수 납품' },
+      { id: 'c3', client: '마법탑 대현자', reqTier: '고급', rewardGold: 160, rewardExp: 45, rewardIng: '월식의 눈물',   desc: '마력 안정에 도움이 되는 고급 이상 향수 납품' },
+      { id: 'c4', client: '황태자궁 집사', reqTier: '전설', rewardGold: 240, rewardExp: 65, rewardIng: '은하수 머스크', desc: '대관식 귀빈들에게 선보일 전설 이상 향수 납품' }
+    ];
+
+    /* =========================================================================
+       7. STATE & PERSISTENCE (8 SAVE SLOTS + AUTO-SAVE)
+       ========================================================================= */
+    let state = null;
+    const META_KEY = 'starlight_gh_meta_v1';
+    const SAVE_PREFIX = 'starlight_gh_slot_v1_';
+
+    function loadMeta() {
+      try { return JSON.parse(localStorage.getItem(META_KEY)) || { endings: [], recipes: [], achievements: [], totalSeconds: 0 }; }
+      catch { return { endings: [], recipes: [], achievements: [], totalSeconds: 0 }; }
+    }
+    function saveMeta(m) { localStorage.setItem(META_KEY, JSON.stringify(m)); }
+
+    function unlockAchievement(id) {
+      const meta = loadMeta();
+      if (!meta.achievements) meta.achievements = [];
+      if (!meta.achievements.includes(id)) {
+        meta.achievements.push(id);
+        saveMeta(meta);
+        const a = ACHIEVEMENTS.find(x => x.id === id);
+        if (a) showToast(`🏆 업적 달성: ${a.title}`);
+      }
+    }
+
+    function getActNumber(day) { return day <= 7 ? 1 : (day <= 14 ? 2 : (day <= 21 ? 3 : 4)); }
+    function getRankInfo(exp) {
+      let cur = RANKS[0];
+      for (const r of RANKS) { if (exp >= r.minExp) cur = r; }
+      return cur;
+    }
+
+    function createInitialState(playerName) {
+      return {
+        playerName: playerName || '아리아',
+        day: 1,
+        phase: 'opening',
+        weather: WEATHERS[0],
+        location: '유리 화원',
+        bgTime: 'sunset',
+        gold: 100,
+        exp: 0,
+        stamina: 100,
+        vitality: 15,
+        commissionsDone: 0,
+        activeCommission: COMMISSIONS[0],
+        aff: { irion: 10, cassian: 10, lucas: 10 },
+        trust: { irion: 5, cassian: 5, lucas: 5 },
+        epProgress: { irion: 0, cassian: 0, lucas: 0 },
+        ingredients: {
+          '별꽃 이슬': 3, '아침 장미': 3, '달빛 라벤더': 2, '백합 꿀': 2,
+          '은빛 민트': 2, '햇살 시트러스': 2, '앰버 우드': 1, '밤안개 자스민': 1,
+          '황금 바닐라': 1, '안개꽃 진액': 1, '은하수 머스크': 1, '월식의 눈물': 0
+        },
+        perfumes: [],
+        letters: [],
+        flags: { masqueradePartner: null, eclipseSolved: false, masterPerfumeCrafted: false },
+        backlog: [],
+        playSeconds: 0
+      };
+    }
+
+    function formatTime(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    function flashScreen() {
+      const f = document.getElementById('screenFlash');
+      f.style.opacity = '0.8';
+      setTimeout(() => { f.style.opacity = '0'; }, 120);
+    }
+
+    function addAffection(charId, affDelta, trustDelta = 0) {
+      state.aff[charId] = Math.max(0, Math.min(100, state.aff[charId] + affDelta));
+      state.trust[charId] = Math.max(0, Math.min(100, state.trust[charId] + trustDelta));
+      if (affDelta > 0) {
+        AudioEngine.sfxHeart();
+        showToast(`♥ ${CHARACTERS[charId].name} 호감도 +${affDelta}${trustDelta ? ` · 신뢰 +${trustDelta}` : ''}`);
+      }
+      updateHUD();
+    }
+
+    function addExp(amount) {
+      const prevRank = getRankInfo(state.exp).name;
+      state.exp += amount;
+      const nextRank = getRankInfo(state.exp).name;
+      if (prevRank !== nextRank) {
+        showToast(`✨ 조향사 랭크 승급: ${nextRank}!`);
+        if (nextRank === '왕실 마스터 조향사') unlockAchievement('a4');
+      }
+    }
+
+    function autoSave() {
+      if (state) localStorage.setItem(SAVE_PREFIX + 'auto', JSON.stringify(state));
+    }
+
+    /* =========================================================================
+       8. VISUAL NOVEL SCRIPT RUNNER
+       ========================================================================= */
+    let vnQueue = [], vnIdx = 0, vnOnComplete = null, typingTimer = null, fullLine = '', isTyping = false;
+    let autoPlay = false, skipMode = false;
+
+    const elSpeaker = document.getElementById('speakerBadge');
+    const elText = document.getElementById('dialogueText');
+    const elChoices = document.getElementById('choiceOverlay');
+    const elPhaseOverlay = document.getElementById('phaseOverlay');
+    const elVnContainer = document.getElementById('vnContainer');
+
+    function playScript(lines, onComplete) {
+      elPhaseOverlay.classList.add('hidden');
+      elVnContainer.classList.remove('hidden');
+      elChoices.classList.add('hidden');
+      vnQueue = lines;
+      vnIdx = 0;
+      vnOnComplete = onComplete;
+      showLine();
+    }
+
+    function showLine() {
+      if (vnIdx >= vnQueue.length) { if (vnOnComplete) vnOnComplete(); return; }
+      const item = vnQueue[vnIdx];
+      if (item.bgTime) {
+        state.bgTime = item.bgTime;
+        BgEngine.setTime(item.bgTime);
+        AudioEngine.setMood(item.mood || (item.bgTime === 'eclipse' ? 'crisis' : (item.bgTime === 'night' ? 'night' : 'afternoon')));
+      }
+      if (item.location) { state.location = item.location; updateHUD(); }
+      if (item.emblem !== undefined) renderEmblemMedallion(item.emblem);
+      else if (item.charId) renderEmblemMedallion(item.charId);
+      if (item.cgKey) AssetEngine.showCG(item.cgKey, { pulse: !!item.pulse });
+      if (item.flash) flashScreen();
+
+      const spName = item.speaker === 'player' ? state.playerName : (item.speaker || '내레이션');
+      elSpeaker.textContent = spName;
+      if (item.charId && CHARACTERS[item.charId]) {
+        elSpeaker.style.color = CHARACTERS[item.charId].color;
+        elSpeaker.style.borderColor = CHARACTERS[item.charId].color;
+      } else {
+        elSpeaker.style.color = 'var(--gold-light)';
+        elSpeaker.style.borderColor = 'var(--gold-light)';
+      }
+
+      fullLine = item.text.replaceAll('{name}', state.playerName);
+      state.backlog.push({ speaker: spName, text: fullLine });
+      if (state.backlog.length > 100) state.backlog.shift();
+
+      clearInterval(typingTimer);
+      elText.textContent = '';
+      isTyping = true;
+      let i = 0;
+      typingTimer = setInterval(() => {
+        elText.textContent += fullLine[i] || '';
+        i++;
+        if (i >= fullLine.length) finishTyping(item);
+      }, skipMode ? 2 : 18);
+    }
+
+    function finishTyping(item) {
+      clearInterval(typingTimer);
+      elText.textContent = fullLine;
+      isTyping = false;
+      if (item && item.choices) { renderChoices(item.choices); return; }
+      if (skipMode) setTimeout(() => advanceLine(), 120);
+      else if (autoPlay) setTimeout(() => { if (autoPlay && !isTyping && elChoices.classList.contains('hidden')) advanceLine(); }, 1800);
+    }
+
+    function renderChoices(choices) {
+      elChoices.innerHTML = '';
+      elChoices.classList.remove('hidden');
+      choices.forEach((ch, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${ch.label}</span>`;
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          AudioEngine.sfxClick();
+          elChoices.classList.add('hidden');
+          if (ch.action) ch.action();
+          if (ch.nextLines) {
+            vnQueue = [...ch.nextLines, ...vnQueue.slice(vnIdx + 1)];
+            vnIdx = 0;
+            showLine();
+          } else { vnIdx++; showLine(); }
+        };
+        elChoices.appendChild(btn);
+      });
+    }
+
+    function advanceLine() {
+      if (!elChoices.classList.contains('hidden')) return;
+      const item = vnQueue[vnIdx];
+      if (isTyping) finishTyping(item);
+      else { AudioEngine.sfxClick(); vnIdx++; showLine(); }
+    }
+
+    document.getElementById('dialogueBox').addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      advanceLine();
+    });
+
+    /* =========================================================================
+       9. 30 CHARACTER EPISODES (10 PER CHARACTER) + OPENING
+       ========================================================================= */
+    function getCharacterEpisode(charId, epIndex) {
+      const IRION_EPS = [
+        { title: 'Ch.1 첫 보호와 감사', cg: 'irion', bg: 'morning', loc: '유리 화원',
+          intro: '“{name} 님, 어제 놀라시진 않으셨습니까? 화원 덩굴을 정리해 두었으니 이제 안전하게 걸으셔도 됩니다.”',
+          mid: '이리온이 가시를 정성스레 다듬은 연분홍 장미 한 송이를 건네며 따뜻하게 미소 짓는다.',
+          c1: { l: '“직접 정리해 주신 거예요? 정말 다정하시네요!”', a: 7, t: 4, r: '“당연한 일입니다. {name} 님이 다치지 않으시는 게 저에겐 가장 중요하니까요.”' },
+          c2: { l: '“이 장미로 단장님께 어울리는 향수를 만들어 볼게요.”', a: 6, t: 5, r: '“저를 위한 향수라니, 벌써부터 기대가 됩니다.”' },
+          c3: { l: '“앞으로 자주 뵐 수 있을까요?”', a: 7, t: 3, r: '“언제든 불러주십시오. 화원 순찰을 제 일과로 넣겠습니다.”' } },
+        { title: 'Ch.2 연무장의 햇살', cg: 'irion', bg: 'morning', loc: '연무장',
+          intro: '아침 햇살 아래 검을 휘두르던 이리온이 당신을 발견하자마자 수건으로 땀을 닦으며 다가온다.',
+          mid: '“연무장까지 와주시다니 영광입니다. 혹시 검술 시범이 시끄럽진 않으셨습니까?”',
+          c1: { l: '“아니요, 검을 잡은 단장님이 너무 멋져서 넋을 잃었어요.”', a: 8, t: 4, r: '“그, 그렇게 직설적으로 칭찬하시면…… 평정심을 유지하기가 어렵습니다.”' },
+          c2: { l: '“직접 우려온 레몬 허브티예요. 잠깐 쉬어가세요.”', a: 7, t: 5, r: '“향기부터 벌써 피로가 풀리는군요. 정말 감사합니다, {name} 님.”' },
+          c3: { l: '“연무장 옆에 핀 들꽃을 따러 왔어요.”', a: 6, t: 4, r: '“그렇군요. 제가 제일 예쁘게 핀 꽃들을 함께 찾아드리겠습니다.”' } },
+        { title: 'Ch.3 빗속의 하얀 망토', cg: 'irion_date', bg: 'rain', loc: '유리 화원', flash: true, pulse: true,
+          intro: '갑작스러운 소나기에 젖은 당신의 어깨 위로, 이리온이 망설임 없이 하얀 기사 망토를 둘러준다.',
+          mid: '“감기 걸리시면 큰일입니다. 제 망토가 조금 무겁더라도…… 비가 그칠 때까지 꼭 감싸고 계세요.”',
+          c1: { l: '망토에서 나는 햇살 향기에 안도하며 가까이 기대선다.', a: 9, t: 5, r: '“……심장 소리가 들릴까 봐 걱정이네요. 조금만 더 이렇게 있어도 될까요?”' },
+          c2: { l: '“단장님도 비 맞으셨잖아요, 같이 써요.”', a: 8, t: 6, r: '“그럼 실례하겠습니다. 나란히 서 있으니 빗소리도 참 포근하군요.”' },
+          c3: { l: '“언제나 제일 먼저 달려와 주셔서 고마워요.”', a: 8, t: 5, r: '“당신이 있는 곳이라면 어디든 제가 가장 먼저 가겠습니다.”' } },
+        { title: 'Ch.4 오래된 흉터의 기억', cg: 'irion', bg: 'sunset', loc: '연무장',
+          intro: '소매 끝으로 희미하게 보이는 오래된 검상. 이리온이 잠시 시선을 내렸다가 조용히 입을 연다.',
+          mid: '“어릴 적 동료를 지키려다 얻은 상처입니다. 그때 이후로 소중한 사람을 절대 놓치지 않겠다고 맹세했죠.”',
+          c1: { l: '그의 손등을 조심스레 감싸며 “정말 고생 많으셨어요”라고 말한다.', a: 9, t: 6, r: '“……따뜻합니다. 이 상처가 부끄럽지 않게 느껴지는 건 처음입니다.”' },
+          c2: { l: '“하지만 단장님 자신도 소중히 아끼셔야 해요.”', a: 8, t: 6, r: '“{name} 님이 걱정해 주시니, 이제는 제 몸도 더 잘 챙기겠습니다.”' },
+          c3: { l: '“흉터마저 단장님의 다정함을 보여주는 훈장 같아요.”', a: 8, t: 5, r: '“그렇게 말해주시다니…… 마음이 한결 가벼워집니다.”' } },
+        { title: 'Ch.5 별빛 분수의 작은 선물', cg: 'irion_date', bg: 'night', loc: '별빛 분수',
+          intro: '별빛이 반사되는 분수대 앞. 이리온이 주머니에서 별꽃 모양 머리핀을 조심스레 꺼내 보인다.',
+          mid: '“유리 화원의 별꽃을 닮아서…… {name} 님께 꼭 어울릴 것 같았습니다. 받아주시겠습니까?”',
+          c1: { l: '“직접 꽂아주실래요?” 하며 고개를 살짝 기울인다.', a: 9, t: 5, r: '“손이 조금 떨리는군요…… 역시 세상에서 가장 잘 어울립니다.”' },
+          c2: { l: '“저도 단장님께 어울리는 향수 주머니를 드릴게요!”', a: 8, t: 6, r: '“평생 소중히 간직하겠습니다. 오늘 밤이 영원했으면 좋겠군요.”' },
+          c3: { l: '“단장님과 함께 걸으니 밤바람도 따뜻해요.”', a: 8, t: 5, r: '“저 역시 제 눈엔 별빛보다 {name} 님이 더 빛나 보입니다.”' } },
+        { title: 'Ch.6 시향회 뒤뜰의 약속', cg: 'irion', bg: 'sunset', loc: '장미 정원',
+          intro: '화려한 연회장을 잠시 빠져나온 장미 정원. 이리온이 당신의 긴장을 풀어주려 따뜻한 차를 건넨다.',
+          mid: '“오늘 {name} 님의 향기는 왕궁 모두를 매료시켰습니다. 앞으로 힘든 일이 생기더라도 혼자가 아니라는 걸 기억해 주세요.”',
+          c1: { l: '“단장님이 곁에 있어서 끝까지 해낼 수 있었어요.”', a: 9, t: 6, r: '“앞으로도 모든 순간, 당신의 가장 든든한 편이 되어드리겠습니다.”' },
+          c2: { l: '“다음엔 단장님 한 분만을 위한 시향회를 열어드릴게요.”', a: 9, t: 5, r: '“세상에서 가장 사치스럽고 행복한 초대가 되겠군요.”' },
+          c3: { l: '“우리, 화원이 영원히 빛나도록 함께 지켜요.”', a: 8, t: 6, r: '“네, 기사의 명예를 걸고 약속합니다.”' } },
+        { title: 'Ch.7 기사단장의 고뇌', cg: 'irion_date', bg: 'night', loc: '천문대',
+          intro: '별빛이 흐르는 천문대에서 이리온이 깊은 한숨을 내쉰다. 화원을 위협하는 기운이 점점 커지고 있다.',
+          mid: '“완벽한 기사단장이어야 한다는 무게에 가끔 숨이 막힙니다. 하지만 {name} 님 앞에 서면, 그저 한 사람으로 숨 쉬는 기분이 듭니다.”',
+          c1: { l: '“제 앞에서는 무거운 갑옷을 내려놓으셔도 괜찮아요.”', a: 10, t: 7, r: '“그 한마디로 제 마음의 짐이 전부 녹아내렸습니다. 정말 고맙습니다.”' },
+          c2: { l: '말없이 그의 손을 맞잡아 온기를 전한다.', a: 9, t: 7, r: '“이 작은 손이 저를 이렇게 강하게 만들어 주는군요.”' },
+          c3: { l: '“저는 완벽한 단장님보다 다정한 이리온 님이 더 좋아요.”', a: 10, t: 6, r: '“……이제는 숨기지 못할 것 같습니다. 당신을 향한 제 마음을요.”' } },
+        { title: 'Ch.8 월식 앞의 맹세', cg: 'irion_date', bg: 'eclipse', loc: '유리 화원', flash: true,
+          intro: '보랏빛 월식의 기운이 감도는 밤, 이리온이 검을 고쳐 쥐고 당신 앞을 든든하게 가로막는다.',
+          mid: '“무슨 일이 벌어져도 {name} 님과 이 화원은 제가 지킵니다. 그러니 부디 두려워하지 말고 당신의 향기를 완성해 주세요.”',
+          c1: { l: '“단장님을 믿어요. 우리 반드시 함께 이겨내요!”', a: 10, t: 7, r: '“당신의 믿음이 있다면 어떤 어둠도 두렵지 않습니다.”' },
+          c2: { l: '“절대 다치지 않겠다고 약속해 주세요.”', a: 10, t: 7, r: '“반드시 무사히 돌아와 당신의 미소를 보겠습니다. 약속합니다.”' },
+          c3: { l: '그의 망토에 별꽃 향수를 살짝 뿌려 수호를 기원한다.', a: 9, t: 8, r: '“이 향기가 저를 지켜주는 가장 강력한 축복이 되겠군요.”' } },
+        { title: 'Ch.9 별빛 아래 고백', cg: 'irion_date', bg: 'night', loc: '천문대', pulse: true,
+          intro: '유성이 흐르는 밤하늘 아래, 이리온이 한쪽 무릎을 꿇고 당신의 손등에 부드럽게 입을 맞춘다.',
+          mid: '“{name} 님, 이제는 기사단장이 아니라 오직 당신만을 사랑하는 한 남자로서 고백합니다. 저의 영원한 연인이 되어주시겠습니까?”',
+          c1: { l: '“네, 저도 이리온 님을 진심으로 사랑해요.”', a: 12, t: 8, r: '“세상에서 가장 행복한 기사가 된 기분입니다. 평생 당신만 바라보겠습니다.”' },
+          c2: { l: '붉어진 얼굴로 그의 뺨을 감싸며 고개를 끄덕인다.', a: 11, t: 8, r: '이리온이 당신의 손바닥에 조용히 뺨을 기대며 행복한 눈을 감았다.' },
+          c3: { l: '“오랫동안 이 순간을 기다렸어요.”', a: 12, t: 8, r: '“이제 절대 이 손을 놓지 않겠습니다.”' } },
+        { title: 'Ch.10 영원한 수호의 서약', cg: 'irion_end', bg: 'sunset', loc: '장미 정원', flash: true, pulse: true,
+          intro: '금빛 노을이 물든 장미 정원. 이리온이 당신의 손가락에 별꽃이 새겨진 황금 반지를 끼워준다.',
+          mid: '“대관식이 끝나고 모든 것이 평온해지면, 매일 아침 당신의 향기로 눈을 뜨고 싶습니다. 영원히 함께해 주시겠습니까?”',
+          c1: { l: '“영원히 함께할게요, 나의 기사님.”', a: 12, t: 10, r: '이리온이 환하게 웃으며 당신을 품에 꼭 안아주었다.' },
+          c2: { l: '그의 어깨에 기대어 노을을 바라본다.', a: 11, t: 9, r: '“당신과 함께라면 모든 계절이 봄일 겁니다.”' },
+          c3: { l: '“평생 단장님만을 위한 향수를 만들어 드릴게요.”', a: 12, t: 9, r: '“그보다 더 달콤한 미래는 상상할 수 없군요.”' } }
+      ];
+
+      const CASSIAN_EPS = [
+        { title: 'Ch.1 서고의 은빛 시선', cg: 'library', bg: 'morning', loc: '마법탑 서고',
+          intro: '“……여긴 관계자 외 출입 금지 구역입니다만. 또 별꽃 자료를 찾으러 오신 겁니까?”',
+          mid: '말투는 차갑지만, 책상 한켠에는 별꽃 고서가 이미 가지런히 정리되어 있다.',
+          c1: { l: '“혹시 저를 위해 미리 찾아두신 건가요?”', a: 7, t: 4, r: '“차, 착각하지 마십시오! 우연히 정리하다 눈에 띈 것뿐입니다. ……가져가세요.”' },
+          c2: { l: '“카시안 님 덕분에 늘 큰 도움이 돼요.”', a: 6, t: 5, r: '“……그렇게 솔직하게 말하시면 대답하기 곤란합니다.”' },
+          c3: { l: '“서고에서 카시안 님 향기가 나서 마음이 편해요.”', a: 7, t: 4, r: '“……조향사답게 감각이 예민하시군요. 싫지는 않습니다.”' } },
+        { title: 'Ch.2 흩어진 별이슬', cg: 'cassian', bg: 'sunset', loc: '유리 화원',
+          intro: '유리병이 기울어 별꽃 이슬이 흩어지려는 찰나, 카시안의 푸른 마력이 공중에서 물방울을 아름답게 모아낸다.',
+          mid: '“……하아. 정말 잠시도 눈을 뗄 수가 없군요. 손은 다치지 않으셨습니까?”',
+          c1: { l: '“카시안 님의 마법은 언제 봐도 별빛처럼 예뻐요.”', a: 8, t: 4, r: '“……마법을 예쁘다고 표현하는 사람은 당신이 처음입니다.”' },
+          c2: { l: '“감사해요. 덕분에 귀한 재료를 지켰어요!”', a: 7, t: 5, r: '“다음엔 실험할 때 저를 부르십시오. ……시간은 내드릴 수 있으니.”' },
+          c3: { l: '“혹시 제 걱정 때문에 화원에 오신 거예요?”', a: 8, t: 4, r: '“그, 그럴 리가요! 마력 흐름을 점검하러 온 겁니다.”' } },
+        { title: 'Ch.3 밤샘 연구와 따뜻한 차', cg: 'library', bg: 'night', loc: '마법탑 서고',
+          intro: '촛불만 켜진 서고에서 밤새 별꽃 마력식을 분석하다 지쳐 잠든 카시안. 당신이 조용히 담요와 따뜻한 차를 놓아둔다.',
+          mid: '잠에서 깬 카시안이 살짝 놀란 은회색 눈으로 당신을 바라본다. “……기다리고 계셨던 겁니까?”',
+          c1: { l: '“무리하시면 안 돼요. 따뜻한 라벤더 차 드세요.”', a: 8, t: 6, r: '“……고맙습니다. 차 향기가 유난히 따뜻하군요.”' },
+          c2: { l: '“잠든 얼굴이 평소보다 훨씬 부드러워 보였어요.”', a: 9, t: 5, r: '“……! 그건 잊어주십시오. 부탁입니다.”' },
+          c3: { l: '“저도 옆에서 자료 정리를 도와드릴게요.”', a: 8, t: 6, r: '“그럼…… 조금만 더 곁에 있어 주시겠습니까.”' } },
+        { title: 'Ch.4 폭주한 마력을 감싸다', cg: 'cassian_date', bg: 'night', loc: '별빛 분수', flash: true, pulse: true,
+          intro: '고대 마력이 요동치며 카시안의 주위로 차가운 푸른 불꽃이 솟구친다. 당신은 망설이지 않고 별꽃 향기를 흩뿌리며 그의 손을 잡는다.',
+          mid: '순식간에 마력이 잠잠해지고, 귀끝까지 붉어진 카시안이 떨리는 목소리로 속삭인다. “……위험한데 왜 다가오신 겁니까.”',
+          c1: { l: '“카시안 님이 아파하는 걸 보고만 있을 수 없었어요.”', a: 10, t: 6, r: '“……당신은 정말 제 계산을 전부 무너뜨리는 사람이군요. 고맙습니다.”' },
+          c2: { l: '“이제 괜찮아요. 제 향기가 마력을 진정시켜 줄 거예요.”', a: 9, t: 7, r: '“신기하군요…… 당신의 향기와 온기 앞에서는 마력이 순해집니다.”' },
+          c3: { l: '그의 손을 놓지 않고 조용히 숨을 고르게 돕는다.', a: 9, t: 6, r: '“……조금만 더, 이대로 잡아주실 수 있습니까.”' } },
+        { title: 'Ch.5 비밀 천문대의 별빛', cg: 'cassian', bg: 'night', loc: '천문대',
+          intro: '카시안이 자신만 알고 있던 천문대의 숨겨진 관측석을 당신에게 처음 보여준다.',
+          mid: '“이곳은 제가 마음을 식히고 싶을 때만 오는 장소입니다. 하지만…… 당신에게는 보여주고 싶었습니다.”',
+          c1: { l: '“비밀 장소에 초대해 주셔서 정말 기뻐요!”', a: 9, t: 6, r: '“……기뻐해 주시니 데려온 보람이 있군요.”' },
+          c2: { l: '“여기서 별빛을 보며 우리만의 향수를 구상해요.”', a: 9, t: 6, r: '“우리만의 향수…… 나쁘지 않은 제안입니다.”' },
+          c3: { l: '“카시안 님과 조금 더 가까워진 기분이에요.”', a: 10, t: 5, r: '“……저도 같은 생각입니다.”' } },
+        { title: 'Ch.6 서툰 선물과 붉은 귀', cg: 'cassian_date', bg: 'night', loc: '별빛 분수',
+          intro: '분수대 옆에서 카시안이 푸른 별빛이 담긴 작은 유리 목걸이를 어색하게 내민다.',
+          mid: '“마력 보호 부적일 뿐입니다. 절대 다른 의미가 있는 건…… 아, 아니. 잘 어울릴 것 같아서 만들었습니다.”',
+          c1: { l: '“너무 예뻐요! 평생 차고 다닐게요.”', a: 9, t: 6, r: '“……그렇게까지 기뻐하시면 제가 더 부끄러워집니다.”' },
+          c2: { l: '“카시안 님 귀가 빨개지셨어요, 귀여워요.”', a: 10, t: 5, r: '“귀, 귀엽다니! 수석 마법사에게 실례입니다……!”' },
+          c3: { l: '“직접 목에 걸어주실 수 있나요?”', a: 10, t: 6, r: '“……알겠습니다. 움직이지 마십시오.”' } },
+        { title: 'Ch.7 금지된 고서와 진실', cg: 'library', bg: 'night', loc: '마법탑 서고',
+          intro: '카시안이 굳은 표정으로 금지된 고서를 펼친다. 월식의 밤, 화원의 결계를 노리는 기운이 다가오고 있다.',
+          mid: '“저는 늘 타인의 감정에 서툴고 차갑다는 말을 들었습니다. 하지만 {name} 님만큼은 무슨 수를 써서라도 지키고 싶습니다.”',
+          c1: { l: '“저도 카시안 님 곁에서 끝까지 함께 싸울게요.”', a: 10, t: 7, r: '“당신과 함께라면 어떤 마법식도 풀어낼 수 있을 것 같습니다.”' },
+          c2: { l: '“혼자 짊어지지 말고 저에게도 기대주세요.”', a: 10, t: 7, r: '“……누군가에게 기대고 싶다는 생각, 처음 해봅니다.”' },
+          c3: { l: '“카시안 님은 누구보다 따뜻한 사람이에요.”', a: 9, t: 7, r: '“……그 말, 잊지 않겠습니다.”' } },
+        { title: 'Ch.8 별자리의 이름', cg: 'garden_night', bg: 'night', loc: '천문대',
+          intro: '천문대 유리 돔 아래, 카시안이 마법으로 밤하늘의 별자리를 당신의 눈앞에 선명하게 이어 그려 보인다.',
+          mid: '“저 별자리는 ‘영원한 약속’을 뜻합니다. ……어느새 제 밤하늘에는 온통 당신 생각뿐이군요.”',
+          c1: { l: '“저도 밤하늘을 볼 때마다 카시안 님이 떠올라요.”', a: 10, t: 7, r: '“……다행입니다. 저 혼자만의 착각이 아니었군요.”' },
+          c2: { l: '“별자리보다 카시안 님의 웃는 얼굴이 더 좋아요.”', a: 10, t: 6, r: '카시안의 입가에 달빛처럼 부드러운 미소가 피어올랐다.' },
+          c3: { l: '그의 어깨에 살며시 머리를 기댄다.', a: 11, t: 7, r: '“……이 시간이 멈춰버렸으면 좋겠습니다.”' } },
+        { title: 'Ch.9 떨리는 손끝의 진심', cg: 'cassian_date', bg: 'night', loc: '천문대', flash: true, pulse: true,
+          intro: '푸른 별빛 입자가 두 사람을 감싸는 순간, 카시안이 조심스럽지만 단단하게 당신의 손을 잡는다.',
+          mid: '“수천 개의 마법보다, 당신이 내 이름을 불러주는 순간이 더 기적 같습니다. {name} 님…… 저는 당신을 사랑합니다.”',
+          c1: { l: '“저도 카시안 님을 사랑해요.”', a: 12, t: 8, r: '카시안이 당신을 조심스레 품에 끌어안았다. “……꿈이라면 깨지 않았으면 좋겠군요.”' },
+          c2: { l: '“제 유일한 마법은 카시안 님이에요.”', a: 12, t: 8, r: '“그 말, 평생 제 심장에 새겨두겠습니다.”' },
+          c3: { l: '그의 손을 두 손으로 꼭 감싸며 환하게 웃는다.', a: 11, t: 8, r: '“고맙습니다. 이제 영원히 제 별이 되어주십시오.”' } },
+        { title: 'Ch.10 너만을 위한 영원의 마법', cg: 'cassian_end', bg: 'night', loc: '천문대', flash: true, pulse: true,
+          intro: '오로라가 쏟아지는 밤하늘 아래, 카시안이 자신의 마력을 담아 빚은 영원의 별빛 반지를 건넨다.',
+          mid: '“이제는 서툴게 숨기지 않겠습니다. 앞으로의 모든 밤과 아침을 당신과 함께 보내고 싶습니다, {name}.”',
+          c1: { l: '“영원히 함께해요, 카시안 님.”', a: 12, t: 10, r: '카시안이 세상에서 가장 다정한 미소로 당신의 이마에 입을 맞추었다.' },
+          c2: { l: '“우리만의 별빛 향기를 평생 함께 연구해요.”', a: 11, t: 9, r: '“네, 세상에서 가장 행복한 연구가 될 겁니다.”' },
+          c3: { l: '그의 품에 안겨 오로라를 바라본다.', a: 12, t: 9, r: '“사랑합니다, 나의 유일한 별.”' } }
+      ];
+
+      const LUCAS_EPS = [
+        { title: 'Ch.1 장미 정원의 초대', cg: 'lucas', bg: 'morning', loc: '장미 정원',
+          intro: '“어라, 길 잃은 아기 조향사 발견! 지루한 정무 회의에서 막 탈출하던 길이었거든. 내 공범이 되어줄래, {name}?”',
+          mid: '대리석 난간에 기대어 빛나는 별장미를 들어 보이며 윙크하는 루카스.',
+          c1: { l: '“전하의 공범이라면 기꺼이 되어드릴게요.”', a: 7, t: 4, r: '“역시 내가 사람 보는 눈이 정확하다니까. 오늘의 비밀 보수는 내 시간 전부야.”' },
+          c2: { l: '“그러다 시종장님께 들키면 어쩌시려고요!”', a: 6, t: 5, r: '“하하, 걱정 마. 너랑 있으면 잔소리마저 즐겁게 들리니까.”' },
+          c3: { l: '“대신 제 새 향수 시향 모델이 되어주세요.”', a: 7, t: 4, r: '“좋아, 네 향기라면 얼마든지 기꺼이.”' } },
+        { title: 'Ch.2 달빛 테라스의 비밀 간식', cg: 'balcony', bg: 'night', loc: '달빛 테라스',
+          intro: '달빛이 쏟아지는 궁정 테라스에서 루카스가 몰래 챙겨온 꿀과자를 내밀며 장난스럽게 웃는다.',
+          mid: '“여기 황실 주방장 특제 꿀과자야. 자, 아~ 해봐. 황태자가 직접 먹여주는 영광이라구?”',
+          c1: { l: '웃으며 한 입 받아먹고 “정말 달콤해요!”라고 말한다.', a: 8, t: 5, r: '“하하, 네가 웃으니까 과자보다 훨씬 더 달콤하네.”' },
+          c2: { l: '“전하도 드세요!” 하며 과자를 건넨다.', a: 8, t: 5, r: '“오, 반격인가? 좋아, 네가 주는 건 뭐든 맛있지.”' },
+          c3: { l: '“가끔은 이렇게 편하게 쉬는 것도 좋네요.”', a: 7, t: 6, r: '“……응. 네 옆에 있을 때만 느낄 수 있는 자유거든.”' } },
+        { title: 'Ch.3 웃음 뒤에 숨긴 왕관의 무게', cg: 'lucas', bg: 'sunset', loc: '달빛 테라스',
+          intro: '아무도 없는 테라스 난간에서, 평소와 달리 지친 표정으로 노을을 바라보는 루카스를 마주쳤다.',
+          mid: '“들켰네. 사실 황태자 자리는 늘 웃는 가면을 써야 하거든. 그런데 이상하게 네 앞에서는…… 진짜 내 모습을 보여주고 싶어져.”',
+          c1: { l: '“제 앞에서는 그냥 루카스 님으로 편히 쉬셔도 돼요.”', a: 9, t: 6, r: '“……큰일이네. 이렇게 다정하게 굴면 내가 평생 너를 못 놓아주잖아.”' },
+          c2: { l: '따뜻한 홍차를 건네며 조용히 옆에 앉아준다.', a: 8, t: 6, r: '“고마워, {name}. 네가 곁에 있는 것만으로 세상이 따뜻해져.”' },
+          c3: { l: '“가면을 벗은 루카스 님이 훨씬 더 멋지세요.”', a: 9, t: 5, r: '“하하, 심장이 멎을 뻔했네. 반칙이야, 그 말.”' } },
+        { title: 'Ch.4 비밀 발코니의 티타임', cg: 'balcony', bg: 'sunset', loc: '달빛 테라스',
+          intro: '루카스가 직접 준비한 비밀 발코니 티타임. 테이블 위에는 당신이 좋아하는 꽃들로 장식된 찻잔이 놓여 있다.',
+          mid: '“네가 매일 화원에서 고생하는 걸 알고 있으니까. 오늘만큼은 내가 너를 대접해 주고 싶었어.”',
+          c1: { l: '“전하가 이렇게 세심하신 줄 몰랐어요. 감동이에요!”', a: 9, t: 5, r: '“너한테만 특별히 보여주는 모습인걸. 비밀로 해 줘.”' },
+          c2: { l: '“이 차 향기, 정말 환상적이에요!”', a: 8, t: 6, r: '“최고의 조향사에게 합격점을 받았으니 대성공이네.”' },
+          c3: { l: '“다음에도 둘이서 이렇게 차 마셔요.”', a: 9, t: 5, r: '“물론이지, 네가 원하면 매일이라도 열어줄게.”' } },
+        { title: 'Ch.5 가면 무도회의 왈츠', cg: 'lucas_date', bg: 'night', loc: '대연회장', flash: true, pulse: true,
+          intro: '황금빛 샹들리에와 등불 아래, 루카스가 정중하면서도 장난스럽게 당신에게 손을 내민다.',
+          mid: '“어때? 이 아름다운 밤에 나랑 첫 왈츠를 춰줄래, {name}? 오늘 밤만큼은 온전히 너만의 파트너니까.”',
+          c1: { l: '미소 지으며 그의 손에 손을 얹는다.', a: 10, t: 6, r: '“좋아, 꽉 잡아. 세상에서 제일 아름다운 밤을 선물해 줄게.”' },
+          c2: { l: '“발을 밟아도 화내지 않으실 거죠?”', a: 9, t: 6, r: '“네가 밟아준다면 그것마저 영광이지. 천천히 맞춰줄게.”' },
+          c3: { l: '“가면을 써도 전하인 줄 단번에 알아봤어요.”', a: 10, t: 6, r: '“역시 우린 운명인가 봐. 심장이 다 두근거리네.”' } },
+        { title: 'Ch.6 장미 온실의 속삭임', cg: 'lucas', bg: 'sunset', loc: '유리 화원',
+          intro: '노을이 스며든 유리 화원에서 루카스가 당신의 머리카락에 묻은 꽃잎을 부드럽게 떼어준다.',
+          mid: '“처음엔 그냥 재미있는 신입 조향사라고 생각했어. 그런데 이제는 하루라도 네 향기와 웃음소리가 없으면 견딜 수가 없어.”',
+          c1: { l: '“저도 전하를 기다리는 시간이 하루 중 제일 설레요.”', a: 10, t: 6, r: '“……진심으로 반칙이네. 이제 절대 장난으로 안 끝낼 거야.”' },
+          c2: { l: '그의 시선을 피하지 않고 똑바로 마주 보며 웃는다.', a: 9, t: 6, r: '“그 눈빛, 정말 사랑스러워서 미치겠네.”' },
+          c3: { l: '“앞으로도 매일 화원에 놀러 와 주세요.”', a: 9, t: 6, r: '“물론이지, 네가 부르기 전에 내가 먼저 달려올게.”' } },
+        { title: 'Ch.7 음모의 그림자 돌파', cg: 'ballroom', bg: 'night', loc: '대연회장',
+          intro: '화원을 폐쇄하려는 반대파 귀족들의 계략을 루카스가 단호한 황태자의 위엄으로 단숨에 제압한다.',
+          mid: '“내 소중한 사람과 이 화원을 건드리는 자는 누구든 용서하지 않아. 걱정 마, {name}. 모든 건 내가 해결할게.”',
+          c1: { l: '“전하의 든든한 모습에 반해버렸어요.”', a: 10, t: 7, r: '“하하, 방금 그 말 취소 못 해. 평생 기억할 거야.”' },
+          c2: { l: '“저도 최고의 향수로 전하의 신뢰에 보답할게요.”', a: 9, t: 7, r: '“응, 난 언제나 너를 믿어.”' },
+          c3: { l: '“감사해요, 루카스 님.”', a: 10, t: 7, r: '“네가 안심하는 얼굴을 보니 나도 이제야 숨이 쉬어지네.”' } },
+        { title: 'Ch.8 단 한 사람을 위한 꽃', cg: 'lucas', bg: 'morning', loc: '유리 화원',
+          intro: '루카스가 왕실 식물학자들에게 특별히 부탁해 길러낸 단 한 송이의 은빛 별장미를 당신에게 건넨다.',
+          mid: '“세상에 딱 한 송이뿐인 꽃이야. 나에게 네가 바로 그런 존재라는 걸 알아줬으면 해서.”',
+          c1: { l: '“평생 시들지 않게 잘 간직할게요!”', a: 10, t: 7, r: '“고마워. 네 미소가 내 왕관보다 훨씬 더 눈부셔.”' },
+          c2: { l: '“저에게도 루카스 님은 단 한 분뿐이에요.”', a: 11, t: 7, r: '“……정말이지, 너 때문에 매일 사랑에 빠지는 기분이야.”' },
+          c3: { l: '꽃향기를 맡으며 수줍게 볼을 붉힌다.', a: 10, t: 6, r: '“그 표정, 나만 보고 싶어서 큰일이네.”' } },
+        { title: 'Ch.9 달빛 아래 반지 약속', cg: 'lucas_date', bg: 'night', loc: '달빛 테라스', flash: true, pulse: true,
+          intro: '등불이 별처럼 비치는 밤하늘 아래, 루카스가 당신의 두 손을 꼭 맞잡고 진지한 에메랄드빛 눈으로 바라본다.',
+          mid: '“{name}, 왕관보다 더 빛나는 내 유일한 사람이 되어줄래? 장난이 아니라…… 진심으로 사랑해.”',
+          c1: { l: '“네, 저도 루카스 님을 사랑해요.”', a: 12, t: 8, r: '루카스가 세상에서 가장 환하고 다정한 미소를 지으며 당신의 이마에 입을 맞추었다.' },
+          c2: { l: '“전하의 영원한 공범이 되어드릴게요.”', a: 12, t: 8, r: '“하하, 최고야! 평생 함께하자, 나의 여왕님.”' },
+          c3: { l: '그의 손을 꼭 잡으며 환하게 웃는다.', a: 11, t: 8, r: '“이제 내 모든 내일은 전부 너랑 함께 쓸게, 약속해.”' } },
+        { title: 'Ch.10 황태자의 영원한 주인님', cg: 'lucas_end', bg: 'sunset', loc: '달빛 테라스', flash: true, pulse: true,
+          intro: '대관식을 앞둔 발코니 위, 흩날리는 장미 꽃잎 속에서 루카스가 당신을 다정하게 끌어안는다.',
+          mid: '“이제 곧 왕국의 주인이 되겠지만, 내 마음의 주인은 영원히 너 하나뿐이야. 사랑해, {name}.”',
+          c1: { l: '“영원히 곁에서 함께할게요, 루카스 님.”', a: 12, t: 10, r: '“고마워. 세상에서 제일 행복한 황후로 만들어 줄게.”' },
+          c2: { l: '그의 품에 안겨 환하게 웃는다.', a: 11, t: 9, r: '“이 온기를 영원히 놓지 않을 거야.”' },
+          c3: { l: '“우리의 향기가 왕국 가득 퍼지길 바라요.”', a: 12, t: 9, r: '“응, 너와 함께라면 모든 날이 축제일 거야.”' } }
+      ];
+
+      const map = { irion: IRION_EPS, cassian: CASSIAN_EPS, lucas: LUCAS_EPS };
+      const ep = map[charId][Math.min(epIndex, 9)];
+      const c = CHARACTERS[charId];
+      return [
+        { cgKey: ep.cg, bgTime: ep.bg, location: ep.loc, flash: !!ep.flash, pulse: !!ep.pulse, speaker: `${c.name} · ${ep.title}`, charId, text: ep.intro },
+        {
+          speaker: c.name, charId, text: ep.mid,
+          choices: [ep.c1, ep.c2, ep.c3].map(ch => ({
+            label: ch.l,
+            action: () => {
+              addAffection(charId, ch.a, ch.t);
+              if (epIndex === 9) {
+                if (charId === 'irion') unlockAchievement('a9');
+                if (charId === 'cassian') unlockAchievement('a10');
+                if (charId === 'lucas') unlockAchievement('a11');
+              }
+            },
+            nextLines: [{ speaker: c.name, charId, pulse: true, text: ch.r }]
+          }))
+        }
+      ];
+    }
+
+    function startOpeningScene() {
+      state.phase = 'opening';
+      updateHUD();
+      playScript([
+        {
+          cgKey: 'opening', bgTime: 'sunset', location: '유리 화원', emblem: null,
+          text: '달콤한 장미 향기와 따뜻한 노을빛이 유리 돔 천장을 타고 쏟아진다.\n왕립 유리 화원의 신입 조향사로 첫 출근한 오늘, {name}은 별꽃 이슬병을 품에 안고 걷다 장미 덩굴에 발이 걸리고 만다.'
+        },
+        {
+          speaker: '이리온', charId: 'irion',
+          text: '“괜찮으십니까? 다친 곳은 없으세요?”\n꿀빛 금발이 노을에 반짝이는 근위 기사단장 이리온이 호박색 눈을 부드럽게 접으며 손을 내민다.'
+        },
+        {
+          speaker: '카시안', charId: 'cassian',
+          text: '“……앞은 보고 걸으셔야죠. 하마터면 귀한 별이슬이 전부 날아갈 뻔했잖습니까.”\n수석 마법사 카시안이 푸른 마력으로 유리병을 받아 쥔 채, 살짝 붉어진 뺨으로 시선을 피한다.'
+        },
+        {
+          speaker: '루카스', charId: 'lucas',
+          text: '“하하, 두 사람 다 첫날부터 너무 겁주는 거 아닌가? 반가워요, 우리 화원의 새로운 주인님. 이 별꽃, 주인 닮아서 꽤 예쁘네.”\n제1황태자 루카스가 빛나는 별꽃 한 송이를 들어 올리며 장난스럽게 웃는다.',
+          choices: [
+            {
+              label: '이리온의 내민 손을 꼭 잡고 환하게 웃으며 고마움을 전한다.',
+              action: () => addAffection('irion', 8, 4),
+              nextLines: [{ speaker: '이리온', charId: 'irion', cgKey: 'irion', pulse: true, text: '“다행입니다, 정말로요. 앞으로 화원에서 도움이 필요하면 언제든 저를 불러주세요, {name} 님.”' }]
+            },
+            {
+              label: '얼굴이 붉어진 카시안에게 다가가 마법이 따뜻하다고 말한다.',
+              action: () => addAffection('cassian', 8, 4),
+              nextLines: [{ speaker: '카시안', charId: 'cassian', cgKey: 'cassian', pulse: true, text: '“따, 따뜻하다니…… 기초 부유 마법일 뿐입니다. 그, 그래도 무사해서 다행이군요.”' }]
+            },
+            {
+              label: '루카스가 건네는 별꽃을 받아 들며 장난스럽게 받아친다.',
+              action: () => addAffection('lucas', 8, 4),
+              nextLines: [{ speaker: '루카스', charId: 'lucas', cgKey: 'lucas', pulse: true, text: '“호오, 생각보다 대담한걸? 좋아요, 그 꽃이 시들기 전에 또 보러 올게요, {name}.”' }]
+            },
+            {
+              label: '세 사람 모두를 둘러보며 수줍게 감사 인사를 전한다.',
+              action: () => { addAffection('irion', 4, 2); addAffection('cassian', 4, 2); addAffection('lucas', 4, 2); },
+              nextLines: [{ speaker: '내레이션', text: '세 사람 모두 각자의 방식으로 미소 지었다. 28일 4막에 걸친 당신만의 별빛 로맨스가 지금 막을 올린다.' }]
+            }
+          ]
+        }
+      ], () => startNightPhase());
+    }
+
+    /* =========================================================================
+       10. 3-PHASE DAILY LOOP: MORNING -> AFTERNOON (8 LOCS) -> NIGHT (LETTERS)
+       ========================================================================= */
+    function rollWeather() {
+      const act = getActNumber(state.day);
+      if (act === 3 && state.day >= 19) state.weather = WEATHERS[3];
+      else state.weather = WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
+    }
+
+    function startMorningPhase() {
+      rollWeather();
+      state.phase = 'morning';
+      state.bgTime = state.weather.bg;
+      state.location = '조향 아틀리에';
+      BgEngine.setTime(state.bgTime);
+      AudioEngine.setMood('morning');
+      renderEmblemMedallion(null);
+      AssetEngine.showCG('atelier');
+      updateHUD();
+      autoSave();
+
+      elVnContainer.classList.add('hidden');
+      elPhaseOverlay.classList.remove('hidden');
+
+      const rank = getRankInfo(state.exp);
+      const comm = state.activeCommission;
+      elPhaseOverlay.innerHTML = `
+        <div class="glass-card phase-card">
+          <div class="phase-header">
+            <h2 class="phase-title serif">Day ${state.day} (${getActNumber(state.day)}막) 오전 · 조향 아틀리에</h2>
+            <span class="badge-tag">${state.weather.name}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:0.78rem; color:var(--text-soft); margin-bottom:10px;">
+            <span>랭크: <b style="color:var(--gold-light)">${rank.name}</b> (EXP ${state.exp})</span>
+            <span>체력: <b style="color:var(--lucas)">${state.stamina}/${rank.maxStamina}</b> · 골드: <b style="color:var(--gold-light)">${state.gold}G</b> · 활력: ${state.vitality}</span>
+          </div>
+          <div style="font-size:0.74rem; color:var(--rose-gold); margin-bottom:10px;">오늘의 날씨 효과: ${state.weather.bonus}</div>
+
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div class="action-tile" data-gather="sun">
+              <h4>🌹 장미 정원 채집</h4>
+              <p>아침 장미 · 햇살 시트러스 · 백합 꿀 · 황금 바닐라 (EXP +10)</p>
+            </div>
+            <div class="action-tile" data-gather="star">
+              <h4>🌙 별빛 분수 채집</h4>
+              <p>달빛 라벤더 · 은빛 민트 · 별꽃 이슬 · 은하수 머스크 (EXP +10)</p>
+            </div>
+            <div class="action-tile" data-gather="mist">
+              <h4>🌫️ 비밀 온실 채집</h4>
+              <p>밤안개 자스민 · 앰버 우드 · 안개꽃 진액 · 월식의 눈물 (EXP +10)</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="action-tile" id="actBrew" style="border-color:var(--gold-light); background:rgba(56,38,88,0.9);">
+              <h4>✨ 마법 향수 조향 미니게임 (20종)</h4>
+              <p>공명 타이밍에 맞춰 일반/고급/걸작 향수를 제작합니다. (보유: ${state.perfumes.length}개)</p>
+            </div>
+            <div class="action-tile" id="actComm" style="border-color:var(--rose-gold);">
+              <h4>📜 왕실 의뢰 게시판</h4>
+              <p><b>${comm.client}</b>: ${comm.desc}<br/>보상: ${comm.rewardGold}G · EXP +${comm.rewardExp} · [${comm.rewardIng}]</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const pools = {
+        sun:  ['아침 장미', '햇살 시트러스', '백합 꿀', '황금 바닐라'],
+        star: ['달빛 라벤더', '은빛 민트', '별꽃 이슬', '은하수 머스크'],
+        mist: ['밤안개 자스민', '앰버 우드', '안개꽃 진액', '월식의 눈물']
+      };
+      elPhaseOverlay.querySelectorAll('[data-gather]').forEach(tile => {
+        tile.onclick = () => {
+          AudioEngine.sfxClick();
+          const pool = pools[tile.dataset.gather];
+          const picked = [];
+          const count = state.weather.id === 'mist' ? 4 : 3;
+          for (let i = 0; i < count; i++) {
+            const ing = pool[Math.floor(Math.random() * pool.length)];
+            state.ingredients[ing] = (state.ingredients[ing] || 0) + 1;
+            picked.push(ing);
+          }
+          addExp(10);
+          state.vitality += 2;
+          state.stamina = Math.max(0, state.stamina - 10);
+          showToast(`🌿 채집 완료: ${picked.join(', ')}`);
+          startAfternoonPhase();
+        };
+      });
+
+      document.getElementById('actBrew').onclick = () => { AudioEngine.sfxClick(); openPerfumeMinigame(); };
+      document.getElementById('actComm').onclick = () => { AudioEngine.sfxClick(); handleCommission(); };
+    }
+
+    function handleCommission() {
+      const comm = state.activeCommission;
+      const tierOrder = { '일반': 1, '고급': 2, '전설': 3, '마스터': 4 };
+      const idx = state.perfumes.findIndex(p => tierOrder[p.tier] >= tierOrder[comm.reqTier]);
+      if (idx === -1) { showToast(`📜 [${comm.reqTier}] 이상 등급의 향수가 필요합니다!`); return; }
+      const delivered = state.perfumes.splice(idx, 1)[0];
+      state.gold += comm.rewardGold;
+      addExp(comm.rewardExp);
+      state.ingredients[comm.rewardIng] = (state.ingredients[comm.rewardIng] || 0) + 2;
+      state.commissionsDone++;
+      if (state.commissionsDone >= 3) unlockAchievement('a3');
+      state.activeCommission = COMMISSIONS[state.commissionsDone % COMMISSIONS.length];
+      AudioEngine.sfxHeart();
+      showToast(`📜 의뢰 완료! [${delivered.name}] 납품 → +${comm.rewardGold}G, [${comm.rewardIng} x2]`);
+      startMorningPhase();
+    }
+
+    function openPerfumeMinigame() {
+      let selectedRecipe = RECIPES[0];
+      let barPos = 0, dir = 1, animId = null;
+
+      function hasIngredients(r) { return r.req.every(ing => (state.ingredients[ing] || 0) > 0); }
+
+      function renderBrewUI() {
+        const canCraft = hasIngredients(selectedRecipe);
+        elPhaseOverlay.innerHTML = `
+          <div class="glass-card phase-card">
+            <div class="phase-header">
+              <h2 class="phase-title serif">✨ 향기 공명 조향 (20종 레시피)</h2>
+              <button class="btn btn-sm" id="btnBackMorning">← 돌아가기</button>
+            </div>
+            <div class="grid-3" style="max-height:210px; overflow-y:auto; margin-bottom:10px; padding-right:4px;">
+              ${RECIPES.map(r => {
+                const ok = hasIngredients(r);
+                const isSel = selectedRecipe.id === r.id;
+                return `<div class="recipe-card ${isSel ? 'selected' : ''} ${!ok ? 'locked' : ''}" data-rid="${r.id}">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+                    <strong style="font-size:0.8rem; color:var(--gold-light);">${r.name}</strong>
+                    <span class="badge-tag">${r.tier}</span>
+                  </div>
+                  <div style="font-size:0.7rem; color:var(--text-soft);">${r.req.map(i => `${i}(${state.ingredients[i] || 0})`).join(' + ')}</div>
+                </div>`;
+              }).join('')}
+            </div>
+
+            <div style="padding:10px; border-radius:12px; background:rgba(18,12,34,0.85); border:1px solid rgba(216,178,104,0.3);">
+              <div style="font-size:0.84rem; color:var(--gold-light); margin-bottom:3px;"><b>${selectedRecipe.name}</b> — ${selectedRecipe.desc}</div>
+              <div style="font-size:0.74rem; color:var(--text-soft);">중앙 금빛 구간에 맞춰 <b>[공명 완성]</b>을 누르면 걸작(Masterpiece) 등급이 탄생합니다!</div>
+              <div class="resonance-bar"><div class="resonance-sweet"></div><div class="resonance-cursor" id="resCursor"></div></div>
+              <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button class="btn btn-gold" id="btnCraftNow" ${!canCraft ? 'disabled' : ''}>✨ 공명 완성하기</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btnBackMorning').onclick = () => { cancelAnimationFrame(animId); startMorningPhase(); };
+        elPhaseOverlay.querySelectorAll('.recipe-card').forEach(card => {
+          card.onclick = () => { selectedRecipe = RECIPES.find(r => r.id === card.dataset.rid); AudioEngine.sfxClick(); renderBrewUI(); };
+        });
+        document.getElementById('btnCraftNow').onclick = () => {
+          cancelAnimationFrame(animId);
+          AudioEngine.sfxBrew();
+          flashScreen();
+          selectedRecipe.req.forEach(ing => state.ingredients[ing] = Math.max(0, (state.ingredients[ing] || 0) - 1));
+          const rankBonus = getRankInfo(state.exp).craftBonus;
+          const dist = Math.abs(barPos - 50) - (rankBonus * 0.4);
+          const quality = dist <= 8 ? '걸작' : (dist <= 18 ? '고급' : '일반');
+          state.perfumes.push({ id: Date.now(), recipeId: selectedRecipe.id, name: selectedRecipe.name, tier: selectedRecipe.tier, quality, fav: selectedRecipe.fav });
+          addExp(quality === '걸작' ? 28 : 16);
+          state.vitality += (quality === '걸작' ? 5 : 2);
+          state.stamina = Math.max(0, state.stamina - 15);
+          if (selectedRecipe.tier === '마스터') { state.flags.masterPerfumeCrafted = true; unlockAchievement('a12'); }
+          unlockAchievement('a1');
+          if (quality === '걸작') unlockAchievement('a2');
+
+          const meta = loadMeta();
+          if (!meta.recipes.includes(selectedRecipe.id)) { meta.recipes.push(selectedRecipe.id); saveMeta(meta); }
+          showToast(`✨ [${quality}] ${selectedRecipe.name} 완성!`);
+          startAfternoonPhase();
+        };
+      }
+
+      renderBrewUI();
+      function animateBar() {
+        barPos += dir * 2.0;
+        if (barPos >= 96) { barPos = 96; dir = -1; }
+        if (barPos <= 2) { barPos = 2; dir = 1; }
+        const cur = document.getElementById('resCursor');
+        if (cur) cur.style.left = `${barPos}%`;
+        animId = requestAnimationFrame(animateBar);
+      }
+      animId = requestAnimationFrame(animateBar);
+    }
+
+    function startAfternoonPhase() {
+      state.phase = 'afternoon';
+      state.bgTime = 'sunset';
+      state.location = '왕궁 탐색';
+      BgEngine.setTime('sunset');
+      AudioEngine.setMood('afternoon');
+      renderEmblemMedallion(null);
+      AssetEngine.showCG('opening');
+      updateHUD();
+
+      elVnContainer.classList.add('hidden');
+      elPhaseOverlay.classList.remove('hidden');
+
+      const locations = [
+        { id: 'irion',      title: '🛡️ 연무장 (이리온)',       char: 'irion',   desc: `이리온 에피소드 (${Math.min(state.epProgress.irion + 1, 10)}/10)` },
+        { id: 'cassian',    title: '🔮 마법탑 서고 (카시안)',   char: 'cassian', desc: `카시안 에피소드 (${Math.min(state.epProgress.cassian + 1, 10)}/10)` },
+        { id: 'lucas',      title: '🌹 달빛 테라스 (루카스)',   char: 'lucas',   desc: `루카스 에피소드 (${Math.min(state.epProgress.lucas + 1, 10)}/10)` },
+        { id: 'conserv',    title: '🌿 유리 화원',             char: null,      desc: '별꽃 돌보기 (활력 +6, EXP +12, 별꽃 이슬 +1)' },
+        { id: 'rosegarden', title: '💐 장미 정원',             char: null,      desc: '장미 향기 산책 (체력 +25, 아침 장미 +2)' },
+        { id: 'observ',     title: '🌠 천문대',                char: null,      desc: '별자리 관측 (은하수 머스크 +1, EXP +12)' },
+        { id: 'fountain',   title: '⛲ 별빛 분수',             char: null,      desc: '신비한 샘물 채집 (월식의 눈물 +1, 안개꽃 진액 +1)' },
+        { id: 'ballroom',   title: '🎁 대연회장 (향수 선물)',   char: null,      desc: `보유 향수(${state.perfumes.length}개)를 선물해 호감도 대폭 상승` }
+      ];
+
+      elPhaseOverlay.innerHTML = `
+        <div class="glass-card phase-card">
+          <div class="phase-header">
+            <h2 class="phase-title serif">Day ${state.day} 오후 · 왕궁 8개 장소 탐색</h2>
+            <span style="font-size:0.75rem; color:var(--text-soft);">방문할 곳을 선택하세요</span>
+          </div>
+          <div class="grid-2">
+            ${locations.map(l => {
+              const c = l.char ? CHARACTERS[l.char] : null;
+              return `<div class="action-tile" data-loc="${l.id}">
+                <h4 style="color:${c ? c.color : 'var(--gold-light)'}">${l.title}</h4>
+                ${c ? `<p style="color:var(--gold-light); margin-bottom:2px;">♥ ${state.aff[c.id]} · ★ 신뢰 ${state.trust[c.id]}</p>` : ''}
+                <p>${l.desc}</p>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      elPhaseOverlay.querySelectorAll('[data-loc]').forEach(tile => {
+        tile.onclick = () => {
+          AudioEngine.sfxClick();
+          const loc = tile.dataset.loc;
+          if (loc === 'irion' || loc === 'cassian' || loc === 'lucas') {
+            const lines = getCharacterEpisode(loc, state.epProgress[loc]);
+            state.epProgress[loc] = Math.min(10, state.epProgress[loc] + 1);
+            playScript(lines, () => checkActClimaxOrNight());
+          } else if (loc === 'conserv') {
+            state.vitality += 6; addExp(12);
+            state.ingredients['별꽃 이슬'] = (state.ingredients['별꽃 이슬'] || 0) + 1;
+            playScript([{ cgKey: 'opening', bgTime: 'sunset', location: '유리 화원', emblem: null,
+              text: '유리 화원의 별꽃들을 정성스레 돌보며 향기를 기록했다.\n(화원 활력 +6, 조향 EXP +12, 별꽃 이슬 +1)' }], () => checkActClimaxOrNight());
+          } else if (loc === 'rosegarden') {
+            state.stamina = Math.min(getRankInfo(state.exp).maxStamina, state.stamina + 25);
+            state.ingredients['아침 장미'] = (state.ingredients['아침 장미'] || 0) + 2;
+            playScript([{ cgKey: 'irion', bgTime: 'sunset', location: '장미 정원', emblem: null,
+              text: '햇살이 스며드는 장미 정원을 거닐며 싱그러운 [아침 장미]를 2송이 얻고 피로를 풀었다. (체력 +25)' }], () => checkActClimaxOrNight());
+          } else if (loc === 'observ') {
+            addExp(12);
+            state.ingredients['은하수 머스크'] = (state.ingredients['은하수 머스크'] || 0) + 1;
+            playScript([{ cgKey: 'garden_night', bgTime: 'night', location: '천문대', emblem: null,
+              text: '천문대 유리 돔 아래 별자리를 관측하며 희귀 향료 [은하수 머스크]를 얻었다. (EXP +12)' }], () => checkActClimaxOrNight());
+          } else if (loc === 'fountain') {
+            state.ingredients['월식의 눈물'] = (state.ingredients['월식의 눈물'] || 0) + 1;
+            state.ingredients['안개꽃 진액'] = (state.ingredients['안개꽃 진액'] || 0) + 1;
+            playScript([{ cgKey: 'eclipse', bgTime: 'night', location: '별빛 분수', emblem: null,
+              text: '별빛 분수의 신비로운 물안개 속에서 희귀 재료 [월식의 눈물]과 [안개꽃 진액]을 채집했다!' }], () => checkActClimaxOrNight());
+          } else if (loc === 'ballroom') {
+            if (!state.perfumes.length) { showToast('선물할 향수가 없습니다. 오전 조향에서 만들어 보세요!'); return; }
+            openGiftModal();
+          }
+        };
+      });
+    }
+
+    function openGiftModal() {
+      const modal = document.getElementById('modalContent');
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      modal.innerHTML = `
+        <div class="phase-header">
+          <h3 class="phase-title serif">🎁 향수 선물하기</h3>
+          <button class="btn btn-sm" onclick="closeModal()">닫기</button>
+        </div>
+        ${state.perfumes.map((p, idx) => `
+          <div class="aff-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div><strong style="color:var(--gold-light)">[${p.quality} · ${p.tier}] ${p.name}</strong></div>
+            <div style="display:flex; gap:5px;">
+              ${['irion', 'cassian', 'lucas'].map(cid => `<button class="btn btn-sm" onclick="givePerfume(${idx}, '${cid}')">${CHARACTERS[cid].name}</button>`).join('')}
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    window.givePerfume = function(idx, charId) {
+      const p = state.perfumes.splice(idx, 1)[0];
+      const c = CHARACTERS[charId];
+      let bonus = p.quality === '걸작' ? 12 : (p.quality === '고급' ? 9 : 6);
+      const isFav = p.fav === charId || p.fav === 'all';
+      if (isFav) bonus += 5;
+      addAffection(charId, bonus, Math.ceil(bonus / 2));
+      closeModal();
+      playScript([{
+        cgKey: c.cg, bgTime: 'sunset', location: '대연회장', speaker: c.name, charId, pulse: true,
+        text: isFav
+          ? `“이 향기는…… [${p.name}]! 제가 가장 좋아하는 향을 어쩜 이렇게 완벽하게 빚으셨죠? 평생 소중히 간직하겠습니다, {name}.”`
+          : `“직접 만드신 [${p.name}]인가요? 정성이 가득 느껴져서 정말 기쁩니다. 고마워요, {name}.”`
+      }], () => checkActClimaxOrNight());
+    };
+
+    /* =========================================================================
+       11. 6 MAJOR ENSEMBLE / CLIMAX EVENTS & NIGHT HANDWRITTEN LETTERS
+       ========================================================================= */
+    function checkActClimaxOrNight() {
+      if (state.day === 7) {
+        unlockAchievement('a5');
+        playScript([
+          { cgKey: 'ballroom', bgTime: 'sunset', location: '대연회장 · 왕실 시향회', flash: true, emblem: null,
+            text: '【1막 클라이맥스 · 제1차 왕실 시향회】\n화려한 대연회장에 왕실 귀빈들이 모였다. 당신의 향기가 퍼지자 세 남자가 동시에 감탄하며 다가온다.' },
+          { speaker: '내레이션', text: '시향회 첫 시향의 영광을 누구에게 가장 먼저 건넬까요?', choices: [
+            { label: '이리온에게 먼저 시향을 부탁한다.', action: () => addAffection('irion', 10, 6) },
+            { label: '카시안에게 먼저 시향을 부탁한다.', action: () => addAffection('cassian', 10, 6) },
+            { label: '루카스에게 먼저 시향을 부탁한다.', action: () => addAffection('lucas', 10, 6) }
+          ] }
+        ], () => startNightPhase());
+      } else if (state.day === 14) {
+        unlockAchievement('a6');
+        playScript([
+          { cgKey: 'ballroom', bgTime: 'night', location: '대연회장 · 가면 무도회', flash: true, emblem: null,
+            text: '【2막 클라이맥스 · 별빛 가면 무도회】\n수천 개의 촛불과 별빛이 어우러진 무도회장. 세 남자가 가면을 든 채 당신에게 첫 왈츠를 청해 온다.' },
+          { speaker: '내레이션', text: '오늘 밤, 당신의 파트너로 누구의 손을 잡을까요?', choices: [
+            { label: '이리온의 손을 잡는다.', action: () => { state.flags.masqueradePartner = 'irion'; addAffection('irion', 12, 7); } },
+            { label: '카시안의 손을 잡는다.', action: () => { state.flags.masqueradePartner = 'cassian'; addAffection('cassian', 12, 7); } },
+            { label: '루카스의 손을 잡는다.', action: () => { state.flags.masqueradePartner = 'lucas'; addAffection('lucas', 12, 7); } }
+          ] }
+        ], () => startNightPhase());
+      } else if (state.day === 21) {
+        const solved = state.vitality >= 35 || state.perfumes.some(p => p.tier === '전설' || p.tier === '마스터');
+        state.flags.eclipseSolved = solved;
+        if (solved) unlockAchievement('a7');
+        playScript([
+          { cgKey: 'eclipse', bgTime: 'eclipse', mood: 'crisis', location: '유리 화원 · 월식의 밤', flash: true, emblem: null,
+            text: '【3막 클라이맥스 · 보랏빛 월식의 밤】\n보랏빛 월식이 하늘을 덮자 유리 화원의 별꽃들이 일제히 빛을 잃기 시작했다! 이리온의 검, 카시안의 결계, 루카스의 지휘가 당신을 감싼다.' },
+          { speaker: '내레이션',
+            text: solved
+              ? '당신이 빚어낸 별빛 향기와 세 남자의 힘이 하나로 공명하며 월식의 어둠을 완전히 걷어냈다! (월식의 위기 완벽 극복!)'
+              : '힘겨운 밤이었지만 세 사람의 헌신 덕분에 화원의 마지막 불씨를 지켜냈다. 대관식까지 반드시 마스터 향수를 완성해야 한다.' }
+        ], () => startNightPhase());
+      } else if (state.day === 25) {
+        playScript([
+          { cgKey: 'garden_night', bgTime: 'night', location: '별빛 분수 · 별빛 서약', flash: true, emblem: null,
+            text: '【4막 · 별빛의 서약】\n대관식을 사흘 앞둔 밤. 이리온, 카시안, 루카스가 별빛 분수 앞에 모여 당신과 함께 지켜낸 화원의 미래를 축복한다.' },
+          { speaker: '내레이션', text: '세 사람의 진심이 모인 지금, 당신의 마음은 이미 운명의 대답을 향해 선명하게 울리고 있다.' }
+        ], () => startNightPhase());
+      } else if (state.day === 28) {
+        playScript([
+          { cgKey: 'coronation', bgTime: 'sunset', location: '대연회장 · 대관식 피날레', flash: true, emblem: null,
+            text: '【4막 피날레 · 루미나 대관식】\n28일의 여정이 마침내 찬란한 대관식의 날에 도달했다. 온 왕국에 당신의 별빛 향기가 퍼져나가는 순간, 운명의 고백이 찾아온다.' }
+        ], () => triggerEnding());
+      } else {
+        startNightPhase();
+      }
+    }
+
+    function startNightPhase() {
+      state.phase = 'night';
+      state.bgTime = 'night';
+      state.location = '밤의 편지함';
+      BgEngine.setTime('night');
+      AudioEngine.setMood('night');
+      renderEmblemMedallion(null);
+      AssetEngine.showCG('garden_night');
+      updateHUD();
+
+      elVnContainer.classList.add('hidden');
+      elPhaseOverlay.classList.remove('hidden');
+
+      const topChar = ['irion', 'cassian', 'lucas'].sort((a, b) => state.aff[b] - state.aff[a])[0];
+      const sender = CHARACTERS[topChar];
+      const letterTemplates = {
+        irion: `“{name} 님, 오늘 하루도 무사히 마치셨는지요. 창밖 달빛을 보니 문득 당신의 미소가 떠올라 펜을 들었습니다. 내일도 화원에서 뵙기를 고대하겠습니다.”`,
+        cassian: `“{name} 님. 별다른 용건은 아닙니다만…… 밤공기가 차가우니 창문은 꼭 닫고 주무십시오. 내일 서고에 오시면 따뜻한 차를 준비해 두겠습니다.”`,
+        lucas: `“잠 못 드는 밤에, 나의 사랑스러운 조향사에게. 오늘 네가 웃던 얼굴이 자꾸 눈앞에 아른거려서 큰일이야. 꿈속에서라도 먼저 만나러 갈게.”`
+      };
+      const letterBody = letterTemplates[topChar].replaceAll('{name}', state.playerName);
+
+      elPhaseOverlay.innerHTML = `
+        <div class="glass-card phase-card">
+          <div class="phase-header">
+            <h2 class="phase-title serif">Day ${state.day} 밤 · 도착한 손편지 💌</h2>
+            <span style="font-size:0.76rem; color:${sender.color};">보낸 이: ${sender.name} (${sender.title})</span>
+          </div>
+          <div class="aff-row serif" style="padding:14px; font-size:0.9rem; line-height:1.68;">
+            ${letterBody}
+          </div>
+          <div class="grid-2" style="margin-top:10px;">
+            <button class="btn btn-gold" id="btnReplySweet">💌 다정하게 답장하기 (♥ +4, 체력 회복)</button>
+            <button class="btn" id="btnRestDiary">📖 일기 쓰고 푹 쉬기 (체력 완전 회복, EXP +8)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnReplySweet').onclick = () => {
+        AudioEngine.sfxHeart();
+        state.letters.push({ day: state.day, sender: sender.name, body: letterBody, replied: true });
+        if (state.letters.length >= 5) unlockAchievement('a8');
+        addAffection(topChar, 4, 2);
+        state.stamina = Math.min(getRankInfo(state.exp).maxStamina, state.stamina + 35);
+        nextDay();
+      };
+      document.getElementById('btnRestDiary').onclick = () => {
+        AudioEngine.sfxClick();
+        state.letters.push({ day: state.day, sender: sender.name, body: letterBody, replied: false });
+        state.stamina = getRankInfo(state.exp).maxStamina;
+        addExp(8);
+        showToast('🌙 푹 쉬며 체력을 모두 회복했습니다.');
+        nextDay();
+      };
+    }
+
+    function nextDay() {
+      state.day++;
+      if (state.day > 28) triggerEnding();
+      else startMorningPhase();
+    }
+
+    /* =========================================================================
+       12. 14 MULTI-ENDINGS SYSTEM
+       ========================================================================= */
+    function triggerEnding() {
+      const allHigh = state.aff.irion >= 75 && state.aff.cassian >= 75 && state.aff.lucas >= 75
+        && state.trust.irion >= 40 && state.trust.cassian >= 40 && state.trust.lucas >= 40
+        && state.flags.eclipseSolved && state.flags.masterPerfumeCrafted;
+
+      let endId = '';
+      if (allHigh) {
+        endId = 'hidden_true';
+      } else {
+        const sorted = ['irion', 'cassian', 'lucas'].sort((a, b) => state.aff[b] - state.aff[a]);
+        const best = sorted[0];
+        const score = state.aff[best], trust = state.trust[best];
+        if (score < 40 && getRankInfo(state.exp).name === '왕실 마스터 조향사') endId = 'solo_master';
+        else if (score >= 82 && trust >= 42) endId = `${best}_true`;
+        else if (score >= 62) endId = `${best}_happy`;
+        else if (score >= 40) endId = `${best}_normal`;
+        else endId = `${best}_bitter`;
+      }
+
+      const meta = loadMeta();
+      if (!meta.endings.includes(endId)) { meta.endings.push(endId); saveMeta(meta); }
+      const info = ENDINGS_META.find(e => e.id === endId);
+      const endingTexts = {
+        irion_true: '“이제는 기사단장이 아니라, 오직 당신 한 사람만의 기사로 평생을 맹세합니다. 사랑해요, {name}.”\n햇살 가득한 장미 정원에서 이리온이 당신을 따뜻하게 품에 안는다.',
+        irion_happy: '“매일 아침 당신의 향기와 함께 눈을 뜰 수 있다니, 세상에서 가장 행복한 사람입니다.”\n두 사람의 달콤한 연애가 왕궁 정원에 피어난다.',
+        irion_normal: '“대관식이 끝나도 매일 함께 홍차를 마셔주실 거죠?”\n따스한 미소와 함께, 두 사람의 오후는 앞으로도 계속된다.',
+        irion_bitter: '“당신의 앞날이 늘 빛나기를 멀리서 기도하겠습니다.”\n조금 엇갈린 마음 끝에서, 이리온은 끝내 전하지 못한 고백을 가슴에 묻었다.',
+        cassian_true: '“수천 개의 마법보다, 당신이 내 이름을 불러주는 순간이 더 기적 같습니다. ……평생 제 곁에 있어 주세요, {name}.”\n오로라 아래 카시안이 다정하게 당신을 품에 안는다.',
+        cassian_happy: '“우리만의 별빛 향기 연구, 앞으로 평생 함께해 주시겠습니까?”\n서고에 두 사람만의 따뜻한 웃음소리가 번진다.',
+        cassian_normal: '“다음엔…… 마탑이 아니라 화원에서 같이 차를 마시죠.”\n서툴지만 진심이 담긴 그의 미소가 달빛보다 부드럽게 빛난다.',
+        cassian_bitter: '“역시 저는 누군가의 곁에 머물 자격이 없었나 봅니다.”\n조용히 닫힌 마법진 너머로 은빛 마력만이 흩어졌다.',
+        lucas_true: '“왕관보다 더 빛나는 내 별빛의 여왕님. 이제부터 내 모든 내일은 너랑 함께 쓸 거야.”\n대관식 발코니에 흩날리는 장미 꽃잎 속에서 루카스가 당신을 꼭 끌어안는다.',
+        lucas_happy: '“오늘 밤은 황태자가 아니라 그냥 루카스로, 네 곁에 있을게.”\n달빛 테라스에서 두 사람의 비밀 약속이 영원히 이어진다.',
+        lucas_normal: '“앞으로도 내 지루한 회의에서 탈출할 때 공범이 되어줘.”\n장미 정원의 유쾌한 티타임이 계속된다.',
+        lucas_bitter: '“하하, 역시 나한테 진심은 어울리지 않나 보네.”\n화려한 가면 뒤로 쓸쓸한 웃음을 남긴 채 루카스는 군중 속으로 사라졌다.',
+        solo_master: '당신이 완성한 전설의 향기는 왕국 전역에 기적을 불러일으켰다.\n역사상 가장 위대한 왕실 마스터 조향사로서, 당신의 이름은 별빛처럼 영원히 빛난다.',
+        hidden_true: '세 남자의 진심과 당신의 마스터 향기가 하나로 공명하며, 별빛 유리 화원 전체가 영원히 시들지 않는 아침 햇살로 물들었다.\n이리온, 카시안, 루카스 모두가 당신을 향해 미소 짓는다. “영원한 별빛의 조향사님께.”'
+      };
+
+      playScript([
+        {
+          cgKey: info.cg, bgTime: endId.includes('bitter') ? 'rain' : 'sunset', flash: true, pulse: true,
+          emblem: info.char === 'all' ? null : info.char,
+          speaker: `★ ENDING · ${info.title}`, text: endingTexts[endId]
+        },
+        { speaker: '시스템', text: `[${info.sub}] 엔딩을 달성했습니다!\n엔딩 도감(14종)에 영구 저장되었습니다.` }
+      ], () => returnToTitle());
+    }
+
+    /* =========================================================================
+       13. GITHUB ASSET MANAGER & CG GALLERY MODALS
+       ========================================================================= */
+    let uploadTargetKey = null;
+
+    document.getElementById('cgSingleFileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !uploadTargetKey) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        await AssetEngine.setLocalOverride(uploadTargetKey, reader.result);
+        showToast(`📱 "${CG_SLOTS[uploadTargetKey].title}" 이미지가 브라우저에 저장되었습니다!`);
+        openAssetManagerModal();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('cgBatchFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      let matched = 0;
+      for (const file of files) {
+        const base = file.name.replace(/\.[^.]+$/, '').toLowerCase().trim();
+        if (CG_SLOTS[base]) {
+          const dataUrl = await new Promise((res) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.readAsDataURL(file);
+          });
+          await LocalCGDB.set(base, dataUrl);
+          matched++;
+        }
+      }
+      await AssetEngine.scanAllAssets();
+      showToast(matched ? `📥 파일명 자동 매칭으로 ${matched}장 적용 완료!` : '⚠️ 일치하는 파일명(irion.png 등)이 없습니다.');
+      openAssetManagerModal();
+      e.target.value = '';
+    });
+
+    document.getElementById('cgPackImportInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const pack = JSON.parse(reader.result);
+          let count = 0;
+          for (const k of ALL_CG_KEYS) {
+            if (typeof pack[k] === 'string' && pack[k].startsWith('data:image/')) {
+              await LocalCGDB.set(k, pack[k]);
+              count++;
+            }
+          }
+          await AssetEngine.scanAllAssets();
+          showToast(`📥 CG 팩 불러오기 완료! (${count}장 적용)`);
+          openAssetManagerModal();
+        } catch { showToast('⚠️ 올바른 JSON 팩 파일이 아닙니다.'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    window.pickSingleAsset = function(key) {
+      uploadTargetKey = key;
+      document.getElementById('cgSingleFileInput').click();
+    };
+
+    window.exportLocalPack = async function() {
+      const all = await LocalCGDB.getAll();
+      const count = Object.keys(all).length;
+      if (!count) { showToast('브라우저에 저장된 이미지가 없습니다.'); return; }
+      const blob = new Blob([JSON.stringify(all)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `starlight_cg_pack_${count}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`📦 ${count}장의 일러스트를 JSON 팩으로 내보냈습니다.`);
+    };
+
+    window.resetAssetsToGithub = async function() {
+      await AssetEngine.resetToGithub();
+      showToast('🔄 브라우저 임시 이미지를 초기화하고 GitHub ./images/ 기준으로 복원했습니다.');
+      openAssetManagerModal();
+    };
+
+    function openAssetManagerModal() {
+      closeDrawer();
+      const modal = document.getElementById('modalContent');
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      const counts = AssetEngine.getCounts();
+
+      const statusBadge = (st) => {
+        if (st.source === 'github') return `<span class="badge-tag" style="color:#6ee0b0; border-color:#6ee0b0;">✅ GitHub 연결</span>`;
+        if (st.source === 'local') return `<span class="badge-tag" style="color:#91bbf7; border-color:#91bbf7;">📱 브라우저 저장</span>`;
+        if (st.source === 'fallback') return `<span class="badge-tag" style="color:#f3c669; border-color:#f3c669;">🔁 기본 CG 대체 (${st.fallbackKey})</span>`;
+        return `<span class="badge-tag" style="opacity:0.6;">⬜ 미등록</span>`;
+      };
+
+      modal.innerHTML = `
+        <div class="phase-header">
+          <h3 class="phase-title serif">📂 이미지 상태 / GitHub 연결 (${counts.ready}/18 준비됨)</h3>
+          <button class="btn btn-sm" onclick="closeModal()">닫기</button>
+        </div>
+
+        <div class="aff-row" style="font-size:0.78rem; line-height:1.5;">
+          <strong style="color:var(--gold-light)">GitHub Pages 폴더 구조 가이드</strong> (핵심 7종만 올려도 18슬롯 전체 자동 연결!)
+          <div class="code-box">your-repo/
+├── index.html
+└── images/
+    ├── opening.png    (오프닝 · 유리 화원)
+    ├── irion.png      (이리온 · 장미 정원)
+    ├── cassian.png    (카시안 · 마법탑 서고)
+    ├── lucas.png      (루카스 · 달빛 테라스)
+    ├── atelier.png    (오전 조향 아틀리에)
+    ├── ballroom.png   (대연회장 · 가면 무도회)
+    └── eclipse.png    (월식의 밤 · 별빛 분수)</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
+            <button class="btn btn-sm btn-gold" onclick="document.getElementById('cgBatchFileInput').click()">📥 여러 파일 자동 매칭 업로드</button>
+            <button class="btn btn-sm" onclick="exportLocalPack()">📦 CG 팩 내보내기(.json)</button>
+            <button class="btn btn-sm" onclick="document.getElementById('cgPackImportInput').click()">📂 팩 불러오기</button>
+            <button class="btn btn-sm" onclick="resetAssetsToGithub()">🔄 GitHub ./images/로 초기화</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          ${ALL_CG_KEYS.map(key => {
+            const slot = CG_SLOTS[key];
+            const st = AssetEngine.getStatus(key);
+            return `
+              <div class="cg-card">
+                <div class="cg-thumb" onclick="openCGViewer('${key}')">
+                  ${st.url ? `<img src="${st.url}" alt="${slot.title}" />` : `<span>images/${key}.png</span>`}
+                </div>
+                <div class="cg-card-body">
+                  <strong style="color:var(--gold-light)">${slot.title}</strong>
+                  <div style="color:var(--text-soft); font-size:0.68rem;">파일명: <code>images/${key}.png</code></div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-top:2px;">
+                    ${statusBadge(st)}
+                    <button class="btn btn-sm" style="padding:2px 6px; font-size:0.67rem;" onclick="pickSingleAsset('${key}')">📷 변경</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    window.openCGViewer = function(key) {
+      const st = AssetEngine.getStatus(key);
+      if (!st.url) { showToast(`images/${key}.png 파일이 아직 등록되지 않았습니다.`); return; }
+      document.getElementById('cgViewerImg').src = st.url;
+      document.getElementById('cgViewerCaption').textContent = `${CG_SLOTS[key].title} — 탭하면 닫힙니다`;
+      document.getElementById('cgFullscreenViewer').classList.remove('hidden');
+    };
+
+    function openGalleryModal() {
+      closeDrawer();
+      const modal = document.getElementById('modalContent');
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      const counts = AssetEngine.getCounts();
+      modal.innerHTML = `
+        <div class="phase-header">
+          <h3 class="phase-title serif">🖼️ CG 갤러리 (${counts.ready}/18)</h3>
+          <button class="btn btn-sm" onclick="closeModal()">닫기</button>
+        </div>
+        <div class="grid-3">
+          ${ALL_CG_KEYS.map(key => {
+            const slot = CG_SLOTS[key];
+            const st = AssetEngine.getStatus(key);
+            return `
+              <div class="cg-card">
+                <div class="cg-thumb" onclick="openCGViewer('${key}')">
+                  ${st.url ? `<img src="${st.url}" alt="${slot.title}" />` : `<span>미등록 (${key})</span>`}
+                </div>
+                <div class="cg-card-body">
+                  <strong style="color:var(--gold-light)">${slot.title}</strong>
+                  <span style="color:var(--text-soft); font-size:0.68rem;">${slot.group}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       14. HUD, DRAWER, ARCHIVE, BACKLOG & SAVE/LOAD (8 SLOTS + AUTO)
+       ========================================================================= */
+    function updateHUD() {
+      if (!state) return;
+      const p = { opening: '오후', morning: '오전', afternoon: '오후', night: '밤' }[state.phase] || '';
+      document.getElementById('hudPill').textContent = `Day ${state.day} · ${p} · ${state.location}`;
+      const rank = getRankInfo(state.exp);
+      document.getElementById('drawerStats').textContent = `${rank.name} · 체력 ${state.stamina}/${rank.maxStamina} · ${state.gold}G · ${formatTime(state.playSeconds)}`;
+    }
+
+    function closeDrawer() { document.getElementById('drawerBackdrop').classList.add('hidden'); }
+    function closeModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
+    window.closeModal = closeModal;
+    document.getElementById('drawerBackdrop').addEventListener('click', (e) => { if (e.target.id === 'drawerBackdrop') closeDrawer(); });
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => { if (e.target.id === 'modalBackdrop') closeModal(); });
+
+    function openStatusModal() {
+      closeDrawer();
+      const rank = getRankInfo(state.exp);
+      const modal = document.getElementById('modalContent');
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      modal.innerHTML = `
+        <div class="phase-header"><h3 class="phase-title serif">♥ 호감도 · 조향 가방 · 랭크</h3><button class="btn btn-sm" onclick="closeModal()">닫기</button></div>
+        <div class="aff-row" style="font-size:0.82rem;">
+          <strong style="color:var(--gold-light)">${state.playerName} — ${rank.name}</strong> (EXP ${state.exp} · 골드 ${state.gold}G · 화원 활력 ${state.vitality})
+        </div>
+        ${['irion', 'cassian', 'lucas'].map(cid => {
+          const c = CHARACTERS[cid];
+          return `<div class="aff-row">
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
+              <strong style="color:${c.color}">${c.name} (${c.title})</strong>
+              <span>♥ ${state.aff[cid]} · ★ 신뢰 ${state.trust[cid]} · EP ${state.epProgress[cid]}/10</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${state.aff[cid]}%; background:${c.color};"></div></div>
+          </div>`;
+        }).join('')}
+        <h4 style="color:var(--gold-light); margin:8px 0 5px; font-size:0.86rem;">보유 향수 (${state.perfumes.length})</h4>
+        <div style="font-size:0.78rem; color:var(--text-soft); margin-bottom:8px;">${state.perfumes.length ? state.perfumes.map(p => `[${p.quality}] ${p.name}`).join(' · ') : '제작한 향수가 없습니다.'}</div>
+        <h4 style="color:var(--gold-light); margin:8px 0 5px; font-size:0.86rem;">보유 향료 (12종)</h4>
+        <div class="grid-4" style="font-size:0.74rem; color:var(--text-soft);">
+          ${INGREDIENTS.map(i => `<div>${i}: <b style="color:var(--ivory)">${state.ingredients[i] || 0}</b></div>`).join('')}
+        </div>
+      `;
+    }
+
+    function openArchiveModal(tab = 'ending') {
+      closeDrawer();
+      const meta = loadMeta();
+      const modal = document.getElementById('modalContent');
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+
+      let bodyHtml = '';
+      if (tab === 'ending') {
+        bodyHtml = `<div class="grid-2">${ENDINGS_META.map(e => {
+          const ok = meta.endings.includes(e.id);
+          return `<div class="aff-row" style="opacity:${ok ? 1 : 0.48}">
+            <strong style="color:${ok ? 'var(--gold-light)' : 'var(--text-soft)'}">${ok ? e.title : '??? (미해금)'}</strong>
+            <div style="font-size:0.74rem; color:var(--text-soft);">${e.sub}</div>
+          </div>`;
+        }).join('')}</div>`;
+      } else if (tab === 'recipe') {
+        bodyHtml = `<div class="grid-2">${RECIPES.map(r => {
+          const ok = meta.recipes.includes(r.id);
+          return `<div class="aff-row" style="opacity:${ok ? 1 : 0.48}">
+            <strong style="color:${ok ? 'var(--gold-light)' : 'var(--text-soft)'}">[${r.tier}] ${ok ? r.name : '???'}</strong>
+            <div style="font-size:0.74rem; color:var(--text-soft);">${ok ? r.desc : '조향 미니게임으로 발견하세요'}</div>
+          </div>`;
+        }).join('')}</div>`;
+      } else if (tab === 'letters') {
+        const list = state ? state.letters : [];
+        bodyHtml = list.length ? list.slice().reverse().map(l => `
+          <div class="aff-row">
+            <div style="font-size:0.75rem; color:var(--gold-light); margin-bottom:3px;">Day ${l.day} · ${l.sender} ${l.replied ? '(답장 완료 💌)' : ''}</div>
+            <div style="font-size:0.83rem; line-height:1.5;">${l.body}</div>
+          </div>
+        `).join('') : '<p style="font-size:0.84rem; color:var(--text-soft);">아직 도착한 밤의 손편지가 없습니다.</p>';
+      } else {
+        bodyHtml = `<div class="grid-2">${ACHIEVEMENTS.map(a => {
+          const ok = (meta.achievements || []).includes(a.id);
+          return `<div class="aff-row" style="opacity:${ok ? 1 : 0.48}">
+            <strong style="color:${ok ? 'var(--gold-light)' : 'var(--text-soft)'}">🏆 ${a.title}</strong>
+            <div style="font-size:0.74rem; color:var(--text-soft);">${a.desc}</div>
+          </div>`;
+        }).join('')}</div>`;
+      }
+
+      modal.innerHTML = `
+        <div class="phase-header">
+          <h3 class="phase-title serif">🏆 엔딩 · 도감 · 편지함 · 업적</h3>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="btn btn-sm ${tab === 'ending' ? 'btn-gold' : ''}" onclick="openArchiveModal('ending')">엔딩 (${meta.endings.length}/14)</button>
+            <button class="btn btn-sm ${tab === 'recipe' ? 'btn-gold' : ''}" onclick="openArchiveModal('recipe')">향수 (${meta.recipes.length}/20)</button>
+            <button class="btn btn-sm ${tab === 'letters' ? 'btn-gold' : ''}" onclick="openArchiveModal('letters')">편지함</button>
+            <button class="btn btn-sm ${tab === 'ach' ? 'btn-gold' : ''}" onclick="openArchiveModal('ach')">업적 (${(meta.achievements || []).length}/12)</button>
+            <button class="btn btn-sm" onclick="closeModal()">닫기</button>
+          </div>
+        </div>
+        ${bodyHtml}
+      `;
+    }
+    window.openArchiveModal = openArchiveModal;
+
+    function openBacklogModal() {
+      const modal = document.getElementById('modalContent');
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      modal.innerHTML = `
+        <div class="phase-header"><h3 class="phase-title serif">📜 대화 기록</h3><button class="btn btn-sm" onclick="closeModal()">닫기</button></div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${state.backlog.slice().reverse().map(b => `
+            <div style="padding:9px; border-radius:10px; background:rgba(255,255,255,0.04);">
+              <div style="font-size:0.74rem; color:var(--gold-light); margin-bottom:2px;">${b.speaker}</div>
+              <div style="font-size:0.84rem; line-height:1.48;">${b.text}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openSaveLoadModal(loadOnly = false) {
+      closeDrawer();
+      const modal = document.getElementById('modalContent');
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      const slots = ['auto', 1, 2, 3, 4, 5, 6, 7, 8];
+      let html = `<div class="phase-header"><h3 class="phase-title serif">💾 저장 / 불러오기 (8슬롯 + 자동)</h3><button class="btn btn-sm" onclick="closeModal()">닫기</button></div>`;
+      slots.forEach(s => {
+        const raw = localStorage.getItem(SAVE_PREFIX + s);
+        const data = raw ? JSON.parse(raw) : null;
+        const label = s === 'auto' ? '⚡ 자동 저장' : `슬롯 ${s}`;
+        html += `<div class="aff-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div><strong style="font-size:0.86rem;">${label}</strong>
+            <div style="font-size:0.75rem; color:var(--text-soft);">${data ? `Day ${data.day} (${getActNumber(data.day)}막) · ${data.playerName} (${formatTime(data.playSeconds)})` : '비어 있음'}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            ${!loadOnly && state && s !== 'auto' ? `<button class="btn btn-sm btn-gold" onclick="saveSlot('${s}')">저장</button>` : ''}
+            <button class="btn btn-sm" ${!data ? 'disabled' : ''} onclick="loadSlot('${s}')">불러오기</button>
+          </div>
+        </div>`;
+      });
+      modal.innerHTML = html;
+    }
+
+    window.saveSlot = function(slot) {
+      localStorage.setItem(SAVE_PREFIX + slot, JSON.stringify(state));
+      showToast(`💾 슬롯 ${slot}에 저장되었습니다.`);
+      openSaveLoadModal(false);
+    };
+
+    window.loadSlot = function(slot) {
+      const raw = localStorage.getItem(SAVE_PREFIX + slot);
+      if (!raw) return;
+      state = JSON.parse(raw);
+      closeModal();
+      enterGameUI();
+      if (state.phase === 'afternoon') startAfternoonPhase();
+      else if (state.phase === 'night') startNightPhase();
+      else startMorningPhase();
+      showToast('📂 저장 데이터를 불러왔습니다.');
+    };
+
+    /* =========================================================================
+       15. BOOTSTRAP & WIRING
+       ========================================================================= */
+    function refreshTitleMeta() {
+      const meta = loadMeta();
+      const counts = AssetEngine.getCounts();
+      document.getElementById('metaAssets').textContent = `이미지: ${counts.ready}/18`;
+      document.getElementById('metaEndings').textContent = `엔딩: ${meta.endings.length}/14`;
+      document.getElementById('metaRecipes').textContent = `향수: ${meta.recipes.length}/20`;
+      document.getElementById('metaPlaytime').textContent = `플레이: ${formatTime(meta.totalSeconds || 0)}`;
+    }
+
+    function enterGameUI() {
+      document.getElementById('titleScreen').classList.add('hidden');
+      document.getElementById('topHud').classList.remove('hidden');
+      document.getElementById('stageArea').classList.remove('hidden');
+      AudioEngine.startBGM();
+      updateHUD();
+    }
+
+    function returnToTitle() {
+      closeDrawer();
+      document.getElementById('titleScreen').classList.remove('hidden');
+      document.getElementById('topHud').classList.add('hidden');
+      document.getElementById('stageArea').classList.add('hidden');
+      refreshTitleMeta();
+    }
+
+    function syncAudioButtons() {
+      const m = AudioEngine.isMuted();
+      document.getElementById('btnHudAudio').textContent = m ? '🔇' : '🔊';
+      document.getElementById('mAudio').textContent = m ? '🔇 BGM 음소거됨' : '🔊 BGM 켜짐 (오르골)';
+    }
+
+    document.getElementById('btnNewGame').onclick = () => {
+      AudioEngine.sfxClick();
+      const name = document.getElementById('playerNameInput').value.trim() || '아리아';
+      state = createInitialState(name);
+      enterGameUI();
+      startOpeningScene();
+    };
+    document.getElementById('btnTitleAssets').onclick = () => { AudioEngine.sfxClick(); openAssetManagerModal(); };
+    document.getElementById('btnTitleLoad').onclick = () => { AudioEngine.sfxClick(); openSaveLoadModal(true); };
+    document.getElementById('btnTitleGallery').onclick = () => { AudioEngine.sfxClick(); openGalleryModal(); };
+    document.getElementById('btnTitleArchive').onclick = () => { AudioEngine.sfxClick(); openArchiveModal('ending'); };
+
+    const appEl = document.getElementById('app');
+    const hideBanner = document.getElementById('uiHideBanner');
+    document.getElementById('btnHudHide').onclick = () => { AudioEngine.sfxClick(); appEl.classList.add('hidden'); hideBanner.classList.remove('hidden'); };
+    hideBanner.onclick = () => { appEl.classList.remove('hidden'); hideBanner.classList.add('hidden'); };
+    document.getElementById('btnHudAudio').onclick = () => { AudioEngine.toggleMute(); syncAudioButtons(); };
+    document.getElementById('btnHudMenu').onclick = () => { AudioEngine.sfxClick(); updateHUD(); document.getElementById('drawerBackdrop').classList.remove('hidden'); };
+    document.getElementById('btnCloseDrawer').onclick = closeDrawer;
+
+    document.getElementById('mStatus').onclick = openStatusModal;
+    document.getElementById('mAssets').onclick = openAssetManagerModal;
+    document.getElementById('mGallery').onclick = openGalleryModal;
+    document.getElementById('mArchive').onclick = () => openArchiveModal('ending');
+    document.getElementById('mSaveLoad').onclick = () => openSaveLoadModal(false);
+    document.getElementById('mAudio').onclick = () => { AudioEngine.toggleMute(); syncAudioButtons(); };
+    document.getElementById('mTitle').onclick = returnToTitle;
+
+    document.getElementById('btnBacklog').onclick = openBacklogModal;
+    document.getElementById('btnAuto').onclick = (e) => {
+      autoPlay = !autoPlay;
+      e.target.classList.toggle('btn-gold', autoPlay);
+      showToast(autoPlay ? '▶ 자동 진행 켜짐' : '자동 진행 꺼짐');
+    };
+    document.getElementById('btnSkip').onclick = (e) => {
+      skipMode = !skipMode;
+      e.target.classList.toggle('btn-rose', skipMode);
+      if (skipMode && !isTyping) advanceLine();
+    };
+    document.getElementById('btnQSave').onclick = () => {
+      localStorage.setItem(SAVE_PREFIX + '1', JSON.stringify(state));
+      showToast('⚡ 슬롯 1에 빠른 저장 완료!');
+    };
+
+    setInterval(() => {
+      if (state && !document.getElementById('stageArea').classList.contains('hidden')) {
+        state.playSeconds++;
+        const meta = loadMeta();
+        meta.totalSeconds = (meta.totalSeconds || 0) + 1;
+        saveMeta(meta);
+      }
+    }, 1000);
+
+    // Boot: scan ./images/ and IndexedDB overrides immediately
+    AssetEngine.scanAllAssets().then(() => {
+      AssetEngine.showCG('opening');
+      refreshTitleMeta();
+    });
+  </script>
+</body>
+</html>
+```
